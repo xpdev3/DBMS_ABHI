@@ -45,6 +45,7 @@ export default function SqlPlayground() {
       const response = await fetch(`/datasets/${nextSlug}.sql`);
       if (!response.ok) throw new Error(`Could not load ${nextSlug}.sql (${response.status}).`);
       const seed = await response.text();
+      if (generation !== generationRef.current) return;
       seedRef.current = seed;
       const loaded = await client.load(seed);
       if (generation !== generationRef.current) return;
@@ -74,10 +75,12 @@ export default function SqlPlayground() {
     setStatus('running');
     setMessage('Executing in the SQLite worker…');
     const client = getClient();
+    const generation = generationRef.current;
     try {
       if (!client.hasDatabase) await client.load(seedRef.current);
       const started = performance.now();
       const response = await client.query(sql);
+      if (generation !== generationRef.current) return;
       const elapsed = Math.max(1, Math.round(performance.now() - started));
       const nextResults = response.results ?? [];
       setResults(nextResults);
@@ -89,10 +92,12 @@ export default function SqlPlayground() {
         : `Statement executed in ${elapsed} ms. ${response.rowsModified ?? 0} row(s) modified.`);
       setStatus('ready');
     } catch (error) {
-      setStatus('error');
-      setMessage(error instanceof Error ? error.message : 'The query could not be executed.');
+      if (generation === generationRef.current) {
+        setStatus('error');
+        setMessage(error instanceof Error ? error.message : 'The query could not be executed.');
+      }
     } finally {
-      setRunning(false);
+      if (generation === generationRef.current) setRunning(false);
     }
   }, [getClient, running, sql]);
 

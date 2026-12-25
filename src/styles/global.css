@@ -146,6 +146,7 @@ p { margin: 0 0 16px; }
 .card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .card-pad { padding: 24px; }
 .card-soft { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-soft); }
+.split-card { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 .grid { display: grid; gap: 18px; }
 .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -255,7 +256,7 @@ td { padding: 12px 14px; border-top: 1px solid var(--line); vertical-align: top;
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat:nth-child(2) { border-right: 0; }
   .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .grid-2, .grid-3, .grid-4, .split-card { grid-template-columns: 1fr; }
   .section-heading { align-items: start; flex-direction: column; }
   .footer-inner { align-items: start; flex-direction: column; }
   .filter-bar { align-items: stretch; }
