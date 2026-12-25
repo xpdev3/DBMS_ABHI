@@ -15,9 +15,9 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@astrojs/mdx": "^8.0.0",
-    "@astrojs/react": "^7.1.0",
-    "astro": "^7.4.1",
+    "@astrojs/mdx": "8.0.0",
+    "@astrojs/react": "7.1.11",
+    "astro": "7.4.9",
     "dexie": "^4.0.11",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

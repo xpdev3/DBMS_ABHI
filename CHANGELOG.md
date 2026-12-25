@@ -11,6 +11,7 @@
 - Added pure TypeScript FD, B+ tree, and schedule engines with unit/property tests.
 - Added lab, practice, project, dashboard, notes, glossary, and architecture routes.
 - Added CI, Playwright smoke tests, contribution docs, and license notices.
+- Hardened framework dependencies and verified the browser smoke suite.
 
 ### Notes
 

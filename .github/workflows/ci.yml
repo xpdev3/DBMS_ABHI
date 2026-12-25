@@ -12,10 +12,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.23.4
           cache: npm
       - run: npm ci
       - run: npm run check
       - run: npm run build
       - run: npm run test:unit
       - run: npm run test:sql-corpus
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

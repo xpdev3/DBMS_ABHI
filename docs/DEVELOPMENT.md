@@ -38,7 +38,7 @@ Review the generated diff. Do not regenerate files merely to make unrelated edit
 
 ## Dependency note
 
-The lockfile uses Astro 7.4.1 because it supports the sandbox’s Node 22.22 runtime. Newer Astro patches require Node 22.23.4+. When a newer runtime is available, update Astro and its integrations together, rerun `npm audit`, and verify the build and tests. CSS/SVG transitive overrides are intentional and covered by the build checks.
+The lockfile pins Astro 7.4.9, @astrojs/react 7.1.11, and @astrojs/mdx 8.0.0 for Node.js 22.23.4+. This set passed type checking, the static build, unit/SQL tests, and browser smoke tests; `npm audit` reports zero vulnerabilities. CSS/SVG transitive overrides are intentional and covered by the build checks. Keep runtime and framework upgrades together after future changes.
 
 ## Testing notes
 

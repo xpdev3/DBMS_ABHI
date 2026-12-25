@@ -13,6 +13,6 @@ npm audit --omit=dev --audit-level=high
 npm audit
 ```
 
-The lockfile currently uses Astro 7.4.1 for compatibility with the sandbox’s Node 22.22 runtime. Newer Astro patch releases require Node 22.23.4 or newer; upgrade the runtime and Astro together when available, then rerun the full verification suite. The current audit has no high or critical findings after the CSS/SVG overrides; one moderate upstream Astro advisory remains at this pin.
+The lockfile pins Astro 7.4.9 and requires Node.js 22.23.4 or newer. The validated dependency set currently reports zero npm audit vulnerabilities, including the CSS/SVG transitive overrides. Keep the runtime and framework upgrades together, then rerun the full verification suite after future dependency changes.
 
 Do not commit credentials, `.env` files, user notes, browser storage exports, or downloaded reference assets outside `docs/reference`.

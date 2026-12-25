@@ -19,7 +19,7 @@ The SQL engine and learning state are local to the browser. There is no required
 
 ## Quick start
 
-Requirements: Node.js 22.22+ and npm.
+Requirements: Node.js 22.23.4+ and npm 10+.
 
 ```bash
 npm ci
