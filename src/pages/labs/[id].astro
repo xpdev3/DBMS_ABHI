@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LabWorkspace from '../../components/LabWorkspace';
+import { labs, type Lab } from '../../data/labs';
+
+export function getStaticPaths() {
+  return labs.map((lab) => ({ params: { id: lab.id }, props: { lab } }));
+}
+
+interface Props { lab: Lab; }
+const { lab } = Astro.props;
+---
+
+<BaseLayout title={lab.title} description={lab.description}>
+  <div class="container page-header">
+    <a class="text-link" href="/labs">← All laboratories</a>
+    <div class="row wrap" style="margin: 18px 0 10px;"><span class="eyebrow">Lab {String(lab.number).padStart(2, '0')}</span><span class="badge">{lab.module.toUpperCase()}</span></div>
+    <h1>{lab.title}</h1><p>{lab.description}</p>
+  </div>
+  <div class="container page-section-sm"><LabWorkspace lab={lab} client:load /></div>
+</BaseLayout>
