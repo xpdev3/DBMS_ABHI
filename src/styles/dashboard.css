@@ -1,0 +1,8 @@
+.dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dashboard-module { display: grid; gap: 10px; padding: 17px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+.dashboard-module:hover { border-color: var(--accent); }
+.dashboard-module h3 { font-size: 14px; }
+.dashboard-module .progress-track { margin: 0; }
+.dashboard-module > .faint { font-size: 11px; }
+
+@media (max-width: 700px) { .dashboard-grid { grid-template-columns: 1fr; } }

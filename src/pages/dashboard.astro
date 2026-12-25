@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LearningDashboard from '../components/LearningDashboard';
+---
+
+<BaseLayout title="Learning Dashboard" description="See your local DBMS Universe lesson, practice, and project progress.">
+  <div class="container page-header"><span class="eyebrow">Personal learning dashboard</span><h1>Your progress, in perspective.</h1><p>A calm view of what you have completed and what to revisit next. Everything is stored on this device.</p></div>
+  <div class="container page-section-sm"><LearningDashboard client:load /></div>
+</BaseLayout>

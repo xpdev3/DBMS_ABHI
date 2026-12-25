@@ -1,0 +1,54 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { datasets } from '../../src/data/datasets';
+
+let SQL: SqlJsStatic;
+
+beforeAll(async () => {
+  SQL = await initSqlJs({
+    locateFile: (file) => join(process.cwd(), 'node_modules/sql.js/dist', file),
+  });
+});
+
+function openDataset(slug: string): Database {
+  const database = new SQL.Database();
+  const seed = readFileSync(join(process.cwd(), 'public/datasets', `${slug}.sql`), 'utf8');
+  database.exec(seed);
+  return database;
+}
+
+describe('SQL practice corpus', () => {
+  it.each(datasets.map((dataset) => dataset.slug))('loads %s and runs its starter query', (slug) => {
+    const dataset = datasets.find((item) => item.slug === slug)!;
+    const database = openDataset(slug);
+    try {
+      const tables = database.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
+      expect(tables[0]?.values.length).toBeGreaterThan(0);
+      const result = database.exec(dataset.defaultQuery);
+      expect(result.length).toBeGreaterThan(0);
+      expect(result[0].columns.length).toBeGreaterThan(0);
+    } finally {
+      database.close();
+    }
+  });
+
+  it('enforces the AtlasMart stock constraint', () => {
+    const database = openDataset('atlasmart_db');
+    try {
+      expect(() => database.exec("UPDATE products SET stock_qty = -1 WHERE product_id = 101")).toThrow();
+    } finally {
+      database.close();
+    }
+  });
+
+  it('enforces the railway confirmed-seat uniqueness rule', () => {
+    const database = openDataset('railgrid_db');
+    try {
+      expect(() => database.exec("INSERT INTO bookings VALUES ('PNR-DUP', 12302, '2026-05-10', 1, 'Duplicate', 'CONFIRMED', '2026-04-02T10:00:00Z')")).toThrow();
+    } finally {
+      database.close();
+    }
+  });
+});

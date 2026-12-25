@@ -1,0 +1,45 @@
+.lab-card { display: flex; flex-direction: column; min-height: 250px; padding: 20px; transition: border-color 160ms ease, transform 160ms ease; }
+.lab-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.lab-card .module-number { margin: 0; }
+.lab-card h3 { margin-top: 20px; }
+.lab-card p { color: var(--muted); font-size: 13px; }
+.lab-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 16px; color: var(--accent); font-size: 10px; }
+.lab-workspace { display: grid; gap: 18px; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.lab-controls { align-items: end; }
+.lab-output { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); }
+.lab-output .field-label { margin: 0; }
+.lab-output code, .key-solution { display: block; width: fit-content; padding: 7px 10px; border-radius: 6px; background: var(--surface); color: var(--accent); font-family: var(--font-mono); font-size: 12px; }
+.key-chain, .operation-chain { display: flex; flex-wrap: wrap; gap: 7px; }
+.key-chip { display: inline-flex; align-items: center; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font-family: var(--font-mono); font-size: 11px; }
+.lab-details { color: var(--muted); font-size: 13px; }
+.lab-details summary { cursor: pointer; }
+.lab-telemetry { display: flex; flex-wrap: wrap; gap: 10px; }
+.lab-telemetry span { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: 12px; }
+.lab-telemetry strong { margin-right: 4px; color: var(--accent); font-family: var(--font-mono); }
+.tree-visual { overflow-x: auto; padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); }
+.tree-node { width: fit-content; min-width: 110px; margin: 5px; padding: 9px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); text-align: center; }
+.tree-node.is-leaf { border-color: var(--accent); }
+.tree-node-label { color: var(--faint); font-family: var(--font-mono); font-size: 8px; }
+.tree-keys { display: flex; justify-content: center; gap: 4px; margin-top: 6px; }
+.tree-keys span { min-width: 22px; padding: 3px 5px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); font-family: var(--font-mono); font-size: 11px; }
+.tree-children { display: flex; align-items: start; justify-content: center; }
+.leaf-chain { display: flex; flex-wrap: wrap; gap: 5px; color: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+.leaf-chain strong { color: var(--accent); font-weight: 500; }
+.lab-verdict { display: flex; align-items: center; gap: 14px; padding: 15px; border: 1px solid var(--line); border-radius: 10px; }
+.lab-verdict p { margin: 0; color: var(--muted); font-size: 13px; }
+.lab-verdict.is-valid { background: var(--green-soft); }
+.lab-verdict.is-invalid { background: var(--red-soft); }
+.architecture-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.architecture-steps button { display: grid; gap: 5px; padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-soft); text-align: left; }
+.architecture-steps button span { color: var(--faint); font-family: var(--font-mono); font-size: 10px; }
+.architecture-steps button strong { color: var(--muted); font-size: 11px; line-height: 1.35; }
+.architecture-steps button.is-active { border-color: var(--accent); background: var(--accent-soft); }
+.architecture-steps button.is-active strong, .architecture-steps button.is-past strong { color: var(--accent); }
+.architecture-detail { display: grid; gap: 10px; padding: 20px; }
+.architecture-detail p { margin: 0; color: var(--muted); }
+.architecture-detail code { width: fit-content; color: var(--accent); font-family: var(--font-mono); font-size: 12px; }
+
+@media (max-width: 800px) {
+  .architecture-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lab-workspace { padding: 16px; }
+}

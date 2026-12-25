@@ -1,0 +1,41 @@
+{
+  "name": "dbms-universe",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An offline-first, interactive DBMS learning platform.",
+  "scripts": {
+    "dev": "astro dev --host 0.0.0.0",
+    "start": "astro dev --host 0.0.0.0",
+    "build": "astro build",
+    "preview": "astro preview --host 0.0.0.0",
+    "check": "astro check",
+    "test:unit": "vitest run tests/unit",
+    "test:sql-corpus": "vitest run tests/sql-corpus",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "8.0.0",
+    "@astrojs/react": "7.1.11",
+    "astro": "7.4.9",
+    "dexie": "^4.0.11",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "sql.js": "^1.13.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.0",
+    "@playwright/test": "^1.51.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/sql.js": "^1.4.9",
+    "fast-check": "^5.0.1",
+    "typescript": "^5.8.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "domutils": "4.1.2",
+    "css-what": "8.1.0"
+  }
+}

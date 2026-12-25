@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ModuleCard from '../components/ModuleCard.astro';
+import { modules, allLessons, trackLabels } from '../data/curriculum';
+import { labs } from '../data/labs';
+import { datasets } from '../data/datasets';
+
+const tracks = Object.entries(trackLabels);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">An interactive textbook for databases</span>
+        <h1>Learn the database <span>beneath</span> the query.</h1>
+        <p class="hero-copy">Go beyond syntax. Explore storage, indexes, transactions, and distributed systems through lessons, visual labs, and real SQL—all in your browser.</p>
+        <div class="button-row hero-actions">
+          <a class="button button-primary" href="/atlas">Explore the atlas <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="/playground">Open SQL playground</a>
+        </div>
+        <div class="hero-note"><span class="badge badge-green">Offline-first</span><span>No account. No setup. Just curiosity.</span></div>
+      </div>
+      <div class="hero-visual" aria-label="A query moving through a database">
+        <div class="visual-top"><span class="visual-label">LIVE MENTAL MODEL / 01</span><span class="badge badge-accent">SQL → DISK</span></div>
+        <div class="visual-query">SELECT name, price
+FROM products
+WHERE price &lt; 500
+ORDER BY price;</div>
+        <div class="visual-flow">
+          <div class="visual-step"><span class="visual-step-number">01</span><span>Parse &amp; bind</span><small>SQL TEXT</small></div>
+          <div class="visual-step"><span class="visual-step-number">02</span><span>Optimize the plan</span><small>CATALOG</small></div>
+          <div class="visual-step"><span class="visual-step-number">03</span><span>Read index pages</span><small>B+ TREE</small></div>
+          <div class="visual-step"><span class="visual-step-number">04</span><span>Return tuples</span><small>RESULT</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="stats" aria-label="Platform statistics">
+      <div class="stat"><span class="stat-value">{modules.length}</span><span class="stat-label">curriculum modules</span></div>
+      <div class="stat"><span class="stat-value">{allLessons.length}</span><span class="stat-label">guided lessons</span></div>
+      <div class="stat"><span class="stat-value">{labs.length}</span><span class="stat-label">virtual laboratories</span></div>
+      <div class="stat"><span class="stat-value">{datasets.length}</span><span class="stat-label">SQL practice databases</span></div>
+    </div>
+  </div>
+
+  <section class="page-section">
+    <div class="container">
+      <div class="section-heading">
+        <div><span class="eyebrow">Choose your path</span><h2 style="margin-top: 10px;">One knowledge graph. Four ways in.</h2></div>
+        <a class="text-link" href="/atlas">View the full curriculum →</a>
+      </div>
+      <div class="grid grid-2">
+        <div class="card card-pad">
+          <h3>Start with a question, not a definition.</h3>
+          <p class="muted">Every lesson connects a concept to a problem you have probably encountered: a slow query, a corrupted order, or two transactions competing for the same seat.</p>
+          <div class="callout callout-green"><span class="badge badge-green">FIRST PRINCIPLES</span><p style="margin-top: 10px;">Understand why the idea exists, how it works internally, and when you should avoid it.</p></div>
+        </div>
+        <div class="stack">
+          {tracks.map(([code, label], index) => (
+            <a class="card card-pad row-between" href={`/atlas?track=${code}`} style="display: flex;">
+              <div><span class="mono faint" style="font-size: 11px;">0{index + 1} / {code}</span><h3 style="margin-top: 5px;">{label}</h3></div>
+              <span class="text-link" aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" style="padding-top: 0;">
+    <div class="container">
+      <div class="section-heading">
+        <div><span class="eyebrow">The curriculum atlas</span><h2 style="margin-top: 10px;">From your first table to a distributed system.</h2></div>
+        <p>Fourteen connected modules, each with a clear destination and a practical way to explore it.</p>
+      </div>
+      <div class="grid grid-3">
+        {modules.slice(0, 6).map((module) => <ModuleCard module={module} />)}
+      </div>
+      <div class="row" style="margin-top: 24px;"><a class="button button-secondary" href="/atlas">See all {modules.length} modules <span aria-hidden="true">→</span></a></div>
+    </div>
+  </section>
+
+  <section class="page-section" style="padding-top: 0;">
+    <div class="container">
+      <div class="card card-pad split-card">
+        <div><span class="eyebrow">Learn by doing</span><h2 style="margin-top: 10px;">A query is only the beginning.</h2><p class="muted">Run SQL against realistic datasets, inspect a plan, or step through a crash recovery log. The laboratory is part of the lesson.</p></div>
+        <div class="stack"><a class="button button-primary" href="/labs">Browse the virtual labs</a><a class="button button-secondary" href="/practice">Test your understanding</a></div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

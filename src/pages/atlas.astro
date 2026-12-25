@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CurriculumAtlas from '../components/CurriculumAtlas';
+---
+
+<BaseLayout title="Curriculum Atlas" description="Explore the connected DBMS Universe curriculum by module, lesson, and learning track.">
+  <div class="container page-header">
+    <span class="eyebrow">Interactive curriculum atlas</span>
+    <h1>Follow the ideas.<br />Find your next step.</h1>
+    <p>Filter by your goals, search for a topic, and open any lesson. Each module is a destination in a larger database mental model.</p>
+  </div>
+  <div class="container page-section-sm">
+    <CurriculumAtlas client:load />
+  </div>
+</BaseLayout>
