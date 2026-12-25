@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GlossarySearch from '../components/GlossarySearch';
+---
+
+<BaseLayout title="DBMS Glossary" description="Search a compact glossary of database concepts and symbols.">
+  <div class="container page-header"><span class="eyebrow">Knowledge search</span><h1>Small definitions.<br />Big mental models.</h1><p>A compact starting glossary for the symbols and terms you encounter across the curriculum.</p></div>
+  <div class="container page-section-sm"><GlossarySearch client:load /></div>
+</BaseLayout>

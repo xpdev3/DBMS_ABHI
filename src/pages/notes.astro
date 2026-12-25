@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NotesManager from '../components/NotesManager';
+---
+
+<BaseLayout title="Notes & Revision" description="Keep local DBMS notes and export them as Markdown.">
+  <div class="container page-header"><span class="eyebrow">Bookmarks, notes & revision</span><h1>Your reading notebook.</h1><p>Capture the idea in your own words. Notes stay in this browser and can be exported as a clean Markdown study sheet.</p></div>
+  <div class="container container-narrow page-section-sm"><NotesManager client:load /></div>
+</BaseLayout>

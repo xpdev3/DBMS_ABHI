@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PracticeCenter from '../components/PracticeCenter';
+---
+
+<BaseLayout title="Practice Center" description="Practice DBMS concepts with filters, reference solutions, and local attempt tracking.">
+  <div class="container page-header"><span class="eyebrow">Practice & examination center</span><h1>Make the idea stick.</h1><p>Start with a question, explain your reasoning, and compare it with a step-by-step solution. Your attempts stay on this device.</p></div>
+  <div class="container page-section-sm"><PracticeCenter client:load /></div>
+</BaseLayout>

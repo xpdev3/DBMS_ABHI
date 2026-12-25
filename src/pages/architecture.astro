@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArchitectureExplorer from '../components/labs/ArchitectureExplorer';
+---
+
+<BaseLayout title="DBMS Architecture Explorer" description="Trace a SQL query through parsing, optimization, execution, buffering, indexes, and recovery.">
+  <div class="container page-header"><span class="eyebrow">The mental map</span><h1>From SQL text to disk bytes.</h1><p>Follow one query through the major database subsystems. Select a stage or step forward to inspect the artifact it produces.</p></div>
+  <div class="container page-section-sm"><ArchitectureExplorer client:load /><div class="grid grid-2" style="margin-top: 24px;"><div class="callout"><strong>Read the path, not just the boxes.</strong><p class="muted" style="margin-top: 6px;">Each subsystem has a distinct responsibility and a place in the curriculum.</p></div><div class="button-row"><a class="button button-primary button-small" href="/labs/lab-dbms-architecture">Open full lab</a><a class="button button-secondary button-small" href="/atlas">Explore modules</a></div></div></div>
+</BaseLayout>

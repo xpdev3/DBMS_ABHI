@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { projects } from '../../data/projects';
+---
+
+<BaseLayout title="Progressive Projects" description="Build database systems through ten progressive, reference-backed projects.">
+  <div class="container page-header"><span class="eyebrow">Progressive project workspace</span><h1>Build the system.<br />Own the trade-offs.</h1><p>Move from a library schema to a miniature database engine. Each project includes milestones, constraints, and a practical verification path.</p></div>
+  <div class="container page-section-sm"><div class="grid grid-2">{projects.map((project) => <a class="card project-card" href={`/projects/${project.slug}`}><div class="row-between"><span class="badge badge-accent">{project.number}</span><span class="badge">{project.level}</span></div><h2>{project.title}</h2><p>{project.description}</p><div class="track-list">{project.concepts.slice(0, 3).map((concept) => <span class="badge">{concept}</span>)}</div><span class="text-link">Open project →</span></a>)}</div></div>
+</BaseLayout>
