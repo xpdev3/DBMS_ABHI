@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const references = [
+  ['Dbms Universe Master Blueprint.md', 'Product vision, curriculum, architecture, UI routes, and implementation phases.'],
+  ['Dbms Universe Content Research Catalog.md', 'Research catalog and detailed module and lesson outline.'],
+  ['Dbms Universe Implementation Content Pack.md', 'SQL datasets, question bank, engine specifications, and example lessons.'],
+  ['Dbms Universe Image Src Registry.md', 'Proposed image sources and attribution information.'],
+  ['Aktu Dbms Syllabus.md', 'AKTU BCS501 and BCS551 syllabus reference.'],
+  ['Dbms Universe Master Blueprint (1).md', 'Exact duplicate of the master blueprint, retained from the supplied source set.'],
+];
+---
+
+<BaseLayout title="Reference Archive" description="The source material supplied for the DBMS Universe project.">
+  <div class="container page-header"><span class="eyebrow">Source archive</span><h1>Reference material.</h1><p>The original Drive documents are preserved in <code>docs/reference</code>. They guide the implementation without becoming runtime dependencies.</p></div>
+  <div class="container page-section-sm">
+    <div class="reference-list">
+      {references.map(([name, description]) => <article class="reference-item"><div><h3>{name}</h3><p>{description}</p></div><code>Markdown</code></article>)}
+    </div>
+    <div class="callout callout-amber" style="margin-top: 24px;"><strong>Licensing note</strong><p class="muted" style="margin-top: 6px;">External images, textbooks, and third-party sources listed in the archive still require license review before reuse. The application does not hotlink those assets.</p></div>
+  </div>
+</BaseLayout>

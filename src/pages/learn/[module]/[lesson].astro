@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LessonProgress from '../../../components/LessonProgress';
+import { allLessons, getModule, type Lesson, type Module } from '../../../data/curriculum';
+import { getLessonContent } from '../../../data/lessonContent';
+import { labs } from '../../../data/labs';
+
+export function getStaticPaths() {
+  return allLessons.map((lesson) => ({
+    params: { module: lesson.module, lesson: lesson.id },
+    props: { lesson, module: getModule(lesson.module)! },
+  }));
+}
+
+interface Props { lesson: Lesson; module: Module; }
+const { lesson, module } = Astro.props;
+const content = getLessonContent(lesson, module);
+const lessonIndex = allLessons.findIndex((item) => item.id === lesson.id);
+const previous = allLessons[lessonIndex - 1];
+const next = allLessons[lessonIndex + 1];
+const relatedLab = labs.find((lab) => lab.module === module.id);
+const isSqlModule = ['m03', 'm04', 'm05', 'm06', 'm10'].includes(module.id);
+---
+
+<BaseLayout title={lesson.title} description={lesson.summary}>
+  <div class="container page-section-sm">
+    <div class="row wrap" style="margin-bottom: 28px; font-size: 13px;">
+      <a class="text-link" href="/atlas">Atlas</a><span class="faint">/</span><a class="text-link" href={`/atlas#${module.id}`}>{module.id.toUpperCase()}</a><span class="faint">/</span><span class="muted">{lesson.id}</span>
+    </div>
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar">
+        <details open>
+          <summary>{module.id.toUpperCase()} · {module.lessons.length} lessons</summary>
+          <nav aria-label={`${module.title} lessons`}>
+            {module.lessons.map((item) => <a href={`/learn/${module.id}/${item.id}`} aria-current={item.id === lesson.id ? 'page' : undefined}>{item.id} · {item.title}</a>)}
+          </nav>
+        </details>
+      </aside>
+
+      <article class="lesson-content">
+        <header class="lesson-content-header">
+          <span class="badge badge-accent">{content.provenance}</span>
+          <h1>{lesson.title}</h1>
+          <p>{content.intro}</p>
+          <div class="lesson-meta">{lesson.tracks.map((track) => <span class="badge">{track.replace('_', ' ')}</span>)}<span class="badge">{lesson.id}</span></div>
+        </header>
+        <div class="prose" style="margin-top: 30px;">
+          {content.sections.map((section) => (
+            <section>
+              <h2>{section.heading}</h2>
+              {section.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
+              {section.bullets && <ul>{section.bullets.map((bullet) => <li>{bullet}</li>)}</ul>}
+              {section.code && <pre><code>{section.code}</code></pre>}
+            </section>
+          ))}
+          {content.provenance === 'CURRICULUM PREVIEW' && <div class="callout"><strong>Reference-backed preview</strong><p>The complete research and lesson specifications are preserved in the reference archive. This route is a structured entry point while the full authored lesson is being expanded.</p></div>}
+        </div>
+        <nav class="lesson-pager" aria-label="Lesson navigation">
+          {previous && <a href={`/learn/${previous.module}/${previous.id}`}><span class="faint">← Previous</span><strong>{previous.title}</strong></a>}
+          {next && <a class="next" href={`/learn/${next.module}/${next.id}`}><span class="faint">Next →</span><strong>{next.title}</strong></a>}
+        </nav>
+      </article>
+
+      <aside class="lesson-toolkit">
+        <div class="toolkit-card"><h3>Your progress</h3><p>Saved in this browser. No account required.</p><LessonProgress lessonId={lesson.id} client:load /></div>
+        {isSqlModule && <div class="toolkit-card"><h3>Try it live</h3><p>Run a query against a realistic dataset.</p><a class="button button-small button-primary" href="/playground">Open playground</a></div>}
+        {relatedLab && <div class="toolkit-card"><h3>Related laboratory</h3><p>{relatedLab.title}</p><a class="button button-small button-secondary" href={`/labs/${relatedLab.id}`}>Open lab</a></div>}
+        <div class="toolkit-card"><h3>Source notes</h3><p>Review the original blueprint and research catalog.</p><a class="button button-small button-secondary" href="/reference">Reference archive</a></div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
