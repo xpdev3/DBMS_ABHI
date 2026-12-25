@@ -1,0 +1,20 @@
+---
+import type { Module } from '../data/curriculum';
+
+interface Props { module: Module; }
+const { module } = Astro.props;
+const firstLesson = module.lessons[0];
+---
+
+<article class="card module-card" id={module.id}>
+  <span class="module-number">{String(module.number).padStart(2, '0')}</span>
+  <h3>{module.title}</h3>
+  <p>{module.description}</p>
+  <div class="track-list" aria-label="Learning tracks">
+    {module.tracks.slice(0, 2).map((track) => <span class="badge">{track.replace('_', ' ')}</span>)}
+  </div>
+  <div class="module-card-footer">
+    <span>{module.lessons.length} lessons</span>
+    {firstLesson && <a class="text-link" href={`/learn/${module.id}/${firstLesson.id}`}>Start module <span aria-hidden="true">→</span></a>}
+  </div>
+</article>

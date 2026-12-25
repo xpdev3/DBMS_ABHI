@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'DBMS Universe — Learn the database beneath the query',
+  description = 'An interactive, offline-first learning platform for database management systems.',
+} = Astro.props;
+const pageTitle = title.includes('DBMS Universe') ? title : `${title} · DBMS Universe`;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f8fc" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%233157d5%22/><text x=%2250%22 y=%2268%22 text-anchor=%22middle%22 font-size=%2254%22 font-family=%22monospace%22 fill=%22white%22>D</text></svg>" />
+    <title>{pageTitle}</title>
+    <script is:inline>
+      (() => {
+        const saved = localStorage.getItem('dbms-theme');
+        const theme = saved === 'dark' || saved === 'sepia' ? saved : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/" aria-label="DBMS Universe home">
+          <span class="brand-mark" aria-hidden="true">D/</span>
+          <span>DBMS <strong>Universe</strong></span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a class="nav-link" href="/atlas">Atlas</a>
+          <a class="nav-link" href="/playground">Playground</a>
+          <a class="nav-link" href="/labs">Labs</a>
+          <a class="nav-link" href="/practice">Practice</a>
+          <a class="nav-link" href="/projects">Projects</a>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Change color theme" title="Cycle light, dark, and sepia themes">
+          <span class="theme-dot" aria-hidden="true"></span>
+          <span data-theme-label>Light</span>
+        </button>
+      </div>
+    </header>
+    <main id="main-content">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">D/</span><span>DBMS <strong>Universe</strong></span></a>
+          <p class="muted" style="margin: 10px 0 0;">Learn the database beneath the query.</p>
+        </div>
+        <div class="footer-links">
+          <a href="/architecture">Architecture</a>
+          <a href="/dashboard">Dashboard</a>
+          <a href="/glossary">Glossary</a>
+          <a href="/notes">Notes</a>
+          <a href="/reference">Reference archive</a>
+        </div>
+      </div>
+    </footer>
+    <script is:inline>
+      (() => {
+        const button = document.querySelector('[data-theme-toggle]');
+        const label = document.querySelector('[data-theme-label]');
+        const themes = ['light', 'dark', 'sepia'];
+        const names = { light: 'Light', dark: 'Dark', sepia: 'Sepia' };
+        const update = () => {
+          const theme = document.documentElement.dataset.theme || 'light';
+          if (label) label.textContent = names[theme] || 'Light';
+          if (button) button.setAttribute('aria-label', `Theme: ${names[theme] || 'Light'}. Change color theme`);
+        };
+        button?.addEventListener('click', () => {
+          const current = document.documentElement.dataset.theme || 'light';
+          const next = themes[(themes.indexOf(current) + 1) % themes.length];
+          document.documentElement.dataset.theme = next;
+          localStorage.setItem('dbms-theme', next);
+          update();
+        });
+        update();
+      })();
+    </script>
+  </body>
+</html>
