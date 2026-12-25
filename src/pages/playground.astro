@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SqlPlayground from '../components/SqlPlayground';
+---
+
+<BaseLayout title="SQL Playground" description="Run SQL against eight local practice databases in a timeout-guarded SQLite Web Worker.">
+  <div class="container page-header">
+    <span class="eyebrow">Browser-native SQL workspace</span>
+    <h1>Ask a question.<br />See what happens.</h1>
+    <p>Choose a realistic database, inspect its schema, and run SQL locally. No installation, account, or server required.</p>
+  </div>
+  <div class="container page-section-sm"><SqlPlayground client:load /></div>
+</BaseLayout>

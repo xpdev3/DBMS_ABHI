@@ -1,0 +1,42 @@
+.playground-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 18px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.playground-dataset { display: grid; gap: 6px; width: min(360px, 100%); }
+.playground-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.schema-panel { min-width: 0; border-right: 1px solid var(--line); background: var(--surface-soft); }
+.schema-panel-heading, .editor-heading, .results-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 12px 15px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.schema-tabs { display: flex; gap: 4px; overflow-x: auto; padding: 10px; border-bottom: 1px solid var(--line); }
+.schema-tabs button { flex-shrink: 0; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-family: var(--font-mono); font-size: 10px; }
+.schema-tabs button:hover, .schema-tabs button.is-active { background: var(--accent-soft); color: var(--accent); }
+.schema-columns { padding: 16px 14px; }
+.schema-columns h3 { margin-bottom: 14px; font-family: var(--font-mono); font-size: 13px; }
+.schema-column { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 11px; }
+.schema-column code { color: var(--ink); font-family: var(--font-mono); font-size: 11px; }
+.schema-column > span:nth-child(2) { margin-left: auto; color: var(--faint); font-family: var(--font-mono); font-size: 9px; }
+.schema-column .badge { padding: 2px 5px; font-size: 8px; }
+.schema-footer { margin: 0 14px 14px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.schema-footer p { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.workspace-panel { min-width: 0; }
+.sql-editor { display: block; min-height: 230px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--surface-raised); font-size: 13px; }
+.sql-editor:focus { box-shadow: none; }
+.query-status { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 10px 15px; border-bottom: 1px solid var(--line); color: var(--muted); background: var(--surface-soft); font-size: 12px; }
+.query-status.is-error { color: var(--red); background: var(--red-soft); }
+.status-dot { width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: var(--green); }
+.is-error .status-dot { background: var(--red); }
+.results-heading { border-top: 0; }
+.results-panel { display: grid; gap: 12px; min-height: 170px; padding: 15px; background: var(--surface); }
+.results-panel .table-wrap { max-height: 390px; overflow: auto; }
+.results-panel th { position: sticky; top: 0; z-index: 1; }
+.results-panel td { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 11px; }
+.query-history { display: grid; gap: 5px; margin-top: 14px; }
+.query-history button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-soft); text-align: left; }
+.query-history button:hover { border-color: var(--accent); }
+.query-history code { overflow: hidden; color: var(--muted); font-family: var(--font-mono); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.query-history span { color: var(--accent); }
+
+@media (max-width: 800px) {
+  .playground-toolbar { align-items: stretch; flex-direction: column; }
+  .playground-dataset { width: 100%; }
+  .playground-layout { grid-template-columns: 1fr; }
+  .schema-panel { border-right: 0; border-bottom: 1px solid var(--line); }
+  .schema-columns { max-height: 220px; overflow-y: auto; }
+  .schema-footer { display: none; }
+}
