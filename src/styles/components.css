@@ -2,6 +2,7 @@
 .atlas-layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 22px; align-items: start; }
 .atlas-sidebar { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .atlas-sidebar-heading { display: flex; justify-content: space-between; padding: 15px 17px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.atlas-mobile-hint { display: none; }
 .atlas-module-list { display: grid; max-height: 650px; overflow-y: auto; padding: 8px; }
 .atlas-module-button { display: grid; grid-template-columns: 36px minmax(0, 1fr) 16px; align-items: center; gap: 10px; width: 100%; padding: 11px 9px; border: 0; border-radius: 10px; background: transparent; text-align: left; }
 .atlas-module-button:hover { background: var(--surface-soft); }
@@ -42,6 +43,42 @@
 .lesson-pager strong { display: block; margin-top: 4px; color: var(--ink); font-size: 15px; }
 .lesson-pager .next { margin-left: auto; text-align: right; }
 
+.lesson-content.is-interactive .lesson-content-header h1 { font-size: clamp(30px, 4vw, 44px); }
+.lesson-content.is-interactive .prose { font-size: 16px; line-height: 1.7; }
+.lesson-content.is-interactive .prose section { margin-bottom: 24px; }
+.lesson-content.is-interactive .prose h2 { margin-top: 0; font-size: 23px; }
+.lesson-visual, .lesson-example, .lesson-quiz, .lesson-takeaways { margin-top: 24px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+.lesson-panel-heading { margin-bottom: 14px; }
+.lesson-panel-heading h2 { margin: 6px 0 0; font-size: 22px; }
+.lesson-visual-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.lesson-visual-steps li { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); }
+.lesson-visual-connector { position: absolute; z-index: 1; top: 50%; right: -17px; transform: translateY(-50%); color: var(--faint); font-size: 16px; }
+.lesson-visual-number, .lesson-example-number, .lesson-quiz-letter { display: inline-grid; place-items: center; flex: 0 0 auto; width: 25px; height: 25px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+.lesson-visual-steps strong { display: block; color: var(--ink); font-size: 13px; }
+.lesson-visual-steps p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.lesson-example-scenario { color: var(--muted); }
+.lesson-example-steps { display: grid; gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
+.lesson-example-steps li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 9px; background: var(--surface-soft); color: var(--ink); font-size: 13px; }
+.lesson-example-answer { padding: 13px 15px; border-left: 3px solid var(--green); border-radius: 8px; background: var(--green-soft); }
+.lesson-example-answer strong { color: var(--green); }
+.lesson-example-answer p { margin: 4px 0 0; color: var(--ink); }
+.lesson-panel-actions { align-items: center; margin-top: 14px; }
+.lesson-takeaways ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.lesson-takeaways li { padding: 12px; border-radius: 9px; background: var(--surface-soft); color: var(--muted); font-size: 12px; }
+.lesson-quiz-question { color: var(--ink); font-size: 16px; font-weight: 600; }
+.lesson-quiz-options { display: grid; gap: 8px; margin: 14px 0; }
+.lesson-quiz-option { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); color: var(--ink); text-align: left; font-size: 13px; }
+.lesson-quiz-option:hover:not(:disabled) { border-color: var(--accent); }
+.lesson-quiz-option.is-selected { border-color: var(--accent); background: var(--accent-soft); }
+.lesson-quiz-option.is-correct { border-color: var(--green); background: var(--green-soft); }
+.lesson-quiz-option.is-incorrect { border-color: var(--red); background: var(--red-soft); }
+.lesson-quiz-option:disabled { cursor: default; opacity: 1; }
+.lesson-quiz-feedback { margin-top: 14px; padding: 14px; border-radius: 9px; background: var(--surface-soft); }
+.lesson-quiz-feedback.is-correct { border-left: 3px solid var(--green); }
+.lesson-quiz-feedback.is-incorrect { border-left: 3px solid var(--red); }
+.lesson-quiz-feedback p { margin: 6px 0; color: var(--muted); }
+.lesson-quiz-feedback .lesson-quiz-answer { color: var(--ink); font-weight: 600; }
+
 .reference-list { display: grid; gap: 12px; }
 .reference-item { display: flex; align-items: start; justify-content: space-between; gap: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .reference-item h3 { font-size: 16px; }
@@ -54,8 +91,17 @@
 }
 @media (max-width: 800px) {
   .atlas-layout { grid-template-columns: 1fr; }
+  .atlas-mobile-hint { display: block; margin: 0; padding: 10px 17px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
   .atlas-module-list { max-height: 300px; }
   .lesson-layout { grid-template-columns: 1fr; gap: 22px; }
   .lesson-sidebar, .lesson-toolkit { position: static; grid-column: auto; }
   .lesson-toolkit { grid-template-columns: 1fr; }
+  .lesson-visual-steps, .lesson-takeaways ul { grid-template-columns: 1fr; }
+  .lesson-visual-steps { gap: 24px; }
+  .lesson-visual-connector { top: auto; right: auto; bottom: -23px; left: 50%; transform: translateX(-50%) rotate(90deg); }
+  .lesson-visual, .lesson-example, .lesson-quiz, .lesson-takeaways { padding: 16px; }
+  .lesson-content.is-interactive .prose { font-size: 15px; }
+  .lesson-pager { flex-direction: column; }
+  .lesson-pager a { max-width: 100%; }
+  .lesson-pager .next { margin-left: 0; text-align: left; }
 }

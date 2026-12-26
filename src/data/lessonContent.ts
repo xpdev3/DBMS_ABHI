@@ -1,17 +1,8 @@
 import type { Lesson, Module } from './curriculum';
+import { module07Content } from './module07Content';
+import type { LessonContent } from './lessonTypes';
 
-export interface LessonSection {
-  heading: string;
-  paragraphs?: string[];
-  bullets?: string[];
-  code?: string;
-}
-
-export interface LessonContent {
-  provenance: string;
-  intro: string;
-  sections: LessonSection[];
-}
+export type { LessonContent, LessonSection, LessonExample, LessonQuiz, LessonVisual, LessonVisualStep } from './lessonTypes';
 
 const detailedContent: Record<string, LessonContent> = {
   'm01-l01': {
@@ -74,7 +65,7 @@ const detailedContent: Record<string, LessonContent> = {
 };
 
 export function getLessonContent(lesson: Lesson, module: Module): LessonContent {
-  const detailed = detailedContent[lesson.id];
+  const detailed = module07Content[lesson.id] ?? detailedContent[lesson.id];
   if (detailed) return detailed;
   return {
     provenance: 'CURRICULUM PREVIEW',

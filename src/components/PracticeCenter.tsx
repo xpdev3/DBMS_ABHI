@@ -23,6 +23,19 @@ export default function PracticeCenter() {
 
   useEffect(() => setAttempts(readAttempts()), []);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedQuestion = params.get('question');
+    const requestedModule = params.get('module');
+    const question = requestedQuestion ? questions.find((item) => item.id === requestedQuestion) : undefined;
+    if (question) {
+      setModule(question.module);
+      setSelectedId(question.id);
+    } else if (requestedModule && questions.some((item) => item.module === requestedModule)) {
+      setModule(requestedModule);
+    }
+  }, []);
+
   const filtered = useMemo(() => questions.filter((question) => {
     return (module === 'ALL' || question.module === module)
       && (difficulty === 'ALL' || question.difficulty === difficulty)

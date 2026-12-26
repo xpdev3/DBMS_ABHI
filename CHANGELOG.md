@@ -12,6 +12,7 @@
 - Added lab, practice, project, dashboard, notes, glossary, and architecture routes.
 - Added CI, Playwright smoke tests, contribution docs, and license notices.
 - Hardened framework dependencies and verified the browser smoke suite.
+- Added learner-guided atlas starting points, deep-linked lesson practice, and mobile module-list guidance.
 
 ### Notes
 
