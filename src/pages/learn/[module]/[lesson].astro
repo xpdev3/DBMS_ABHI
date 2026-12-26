@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import LessonProgress from '../../../components/LessonProgress';
+import LessonVisual from '../../../components/LessonVisual';
+import LessonExample from '../../../components/LessonExample';
+import LessonQuiz from '../../../components/LessonQuiz';
 import { allLessons, getModule, type Lesson, type Module } from '../../../data/curriculum';
 import { getLessonContent } from '../../../data/lessonContent';
 import { labs } from '../../../data/labs';
@@ -21,6 +24,7 @@ const previous = allLessons[lessonIndex - 1];
 const next = allLessons[lessonIndex + 1];
 const relatedLab = labs.find((lab) => lab.module === module.id);
 const isSqlModule = ['m03', 'm04', 'm05', 'm06', 'm10'].includes(module.id);
+const isInteractiveLesson = content.provenance === 'INTERACTIVE LESSON';
 const practiceQuestion = questions.find((question) => question.module === module.id && question.lessonId === lesson.id)
   ?? questions.find((question) => question.module === module.id);
 ---
@@ -40,13 +44,20 @@ const practiceQuestion = questions.find((question) => question.module === module
         </details>
       </aside>
 
-      <article class="lesson-content">
+      <article class={`lesson-content${isInteractiveLesson ? ' is-interactive' : ''}`}>
         <header class="lesson-content-header">
-          <span class="badge badge-accent">{content.provenance}</span>
+          <span class={`badge ${isInteractiveLesson ? 'badge-green' : 'badge-accent'}`}>{content.provenance}</span>
           <h1>{lesson.title}</h1>
           <p>{content.intro}</p>
-          <div class="lesson-meta">{lesson.tracks.map((track) => <span class="badge">{track.replace('_', ' ')}</span>)}<span class="badge">{lesson.id}</span></div>
+          <div class="lesson-meta">
+            {content.estimatedMinutes && <span class="badge badge-green">{content.estimatedMinutes} min</span>}
+            {lesson.tracks.map((track) => <span class="badge">{track.replace('_', ' ')}</span>)}
+            <span class="badge">{lesson.id}</span>
+          </div>
         </header>
+
+        {content.visual && <LessonVisual visual={content.visual} />}
+
         <div class="prose" style="margin-top: 30px;">
           {content.sections.map((section) => (
             <section>
@@ -58,6 +69,16 @@ const practiceQuestion = questions.find((question) => question.module === module
           ))}
           {content.provenance === 'CURRICULUM PREVIEW' && <div class="callout"><strong>Reference-backed preview</strong><p>The complete research and lesson specifications are preserved in the reference archive. This route is a structured entry point while the full authored lesson is being expanded.</p></div>}
         </div>
+
+        {content.example && <LessonExample example={content.example} client:load />}
+        {content.takeaways && (
+          <section class="lesson-takeaways" aria-label="Key takeaways">
+            <span class="eyebrow">Key takeaways</span>
+            <ul>{content.takeaways.map((takeaway) => <li>{takeaway}</li>)}</ul>
+          </section>
+        )}
+        {content.quiz && <LessonQuiz quiz={content.quiz} client:load />}
+
         {practiceQuestion && (
           <div class="callout callout-green" style="margin-top: 30px;">
             <strong>Put the idea into practice</strong>
