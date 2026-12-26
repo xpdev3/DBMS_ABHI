@@ -4,6 +4,7 @@ import LessonProgress from '../../../components/LessonProgress';
 import { allLessons, getModule, type Lesson, type Module } from '../../../data/curriculum';
 import { getLessonContent } from '../../../data/lessonContent';
 import { labs } from '../../../data/labs';
+import { questions } from '../../../data/questions';
 
 export function getStaticPaths() {
   return allLessons.map((lesson) => ({
@@ -20,6 +21,8 @@ const previous = allLessons[lessonIndex - 1];
 const next = allLessons[lessonIndex + 1];
 const relatedLab = labs.find((lab) => lab.module === module.id);
 const isSqlModule = ['m03', 'm04', 'm05', 'm06', 'm10'].includes(module.id);
+const practiceQuestion = questions.find((question) => question.module === module.id && question.lessonId === lesson.id)
+  ?? questions.find((question) => question.module === module.id);
 ---
 
 <BaseLayout title={lesson.title} description={lesson.summary}>
@@ -55,6 +58,13 @@ const isSqlModule = ['m03', 'm04', 'm05', 'm06', 'm10'].includes(module.id);
           ))}
           {content.provenance === 'CURRICULUM PREVIEW' && <div class="callout"><strong>Reference-backed preview</strong><p>The complete research and lesson specifications are preserved in the reference archive. This route is a structured entry point while the full authored lesson is being expanded.</p></div>}
         </div>
+        {practiceQuestion && (
+          <div class="callout callout-green" style="margin-top: 30px;">
+            <strong>Put the idea into practice</strong>
+            <p class="muted" style="margin-top: 6px;">Try a question from {module.title}. Explain your reasoning, then compare it with a step-by-step solution.</p>
+            <a class="button button-primary button-small" href={`/practice?module=${module.id}&question=${practiceQuestion.id}`}>Practice {module.id.toUpperCase()} <span aria-hidden="true">→</span></a>
+          </div>
+        )}
         <nav class="lesson-pager" aria-label="Lesson navigation">
           {previous && <a href={`/learn/${previous.module}/${previous.id}`}><span class="faint">← Previous</span><strong>{previous.title}</strong></a>}
           {next && <a class="next" href={`/learn/${next.module}/${next.id}`}><span class="faint">Next →</span><strong>{next.title}</strong></a>}
