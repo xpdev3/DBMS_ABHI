@@ -40,12 +40,13 @@ export default function CurriculumAtlas() {
             {tracks.map((item) => <option key={item} value={item}>{trackLabels[item]}</option>)}
           </select>
         </label>
-        <span className="badge badge-accent" style={{ alignSelf: 'center' }}>{filteredModules.length} modules</span>
+        <span className="badge badge-accent" style={{ alignSelf: 'center' }}>{filteredModules.length} {filteredModules.length === 1 ? 'module' : 'modules'}</span>
       </div>
 
       <div className="atlas-layout">
         <aside className="atlas-sidebar" aria-label="Modules">
           <div className="atlas-sidebar-heading"><span className="mono">MODULE INDEX</span><span className="faint">{filteredModules.length}/14</span></div>
+          <p className="atlas-mobile-hint">Scroll the module list to browse {filteredModules.length === 1 ? 'the matching module' : `all ${filteredModules.length} modules`}.</p>
           <div className="atlas-module-list">
             {filteredModules.map((module) => (
               <button
@@ -92,7 +93,14 @@ export default function CurriculumAtlas() {
           ) : <div className="empty-state">Choose a module to see its lessons.</div>}
         </section>
       </div>
-      <div className="callout"><strong>A note on the source material:</strong><p className="muted" style={{ marginTop: 6 }}>The supplied blueprint says 76 lessons in its prose, but its enumerated atlas contains 79. This implementation preserves every enumerated lesson.</p></div>
+      <div className="callout callout-green">
+        <strong>New here? Start with a clear first step.</strong>
+        <p className="muted" style={{ marginTop: 6 }}>Begin with Module 01, or jump into a practice question and learn by reasoning it through.</p>
+        <div className="button-row" style={{ marginTop: 14 }}>
+          <a className="button button-primary button-small" href={`/learn/${modules[0].id}/${modules[0].lessons[0].id}`}>Start the first lesson <span aria-hidden="true">→</span></a>
+          <a className="button button-secondary button-small" href="/practice">Try a practice question</a>
+        </div>
+      </div>
     </div>
   );
 }
