@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchPage from '../components/SearchPage';
+---
+
+<BaseLayout title="Search DBMS Universe" description="Search lessons, laboratories, glossary terms, and original practice questions offline.">
+  <div class="container page-header"><span class="eyebrow">Knowledge search</span><h1>Find the idea behind the query.</h1><p>Search the complete local index, including glossary symbols and practice problems.</p></div>
+  <div class="container page-section-sm"><SearchPage client:load /></div>
+</BaseLayout>

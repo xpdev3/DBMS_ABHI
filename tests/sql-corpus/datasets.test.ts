@@ -3,6 +3,7 @@ import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { datasets } from '../../src/data/datasets';
+import { questions } from '../../src/data/questions';
 
 let SQL: SqlJsStatic;
 
@@ -31,6 +32,27 @@ describe('SQL practice corpus', () => {
       expect(result[0].columns.length).toBeGreaterThan(0);
     } finally {
       database.close();
+    }
+  });
+
+  it('executes every SQLite-linked question reference SQL', () => {
+    const linkedQuestions = questions.filter((question) => question.sql && question.dataset);
+    expect(linkedQuestions.length).toBeGreaterThan(0);
+    for (const question of linkedQuestions) {
+      const database = openDataset(question.dataset!);
+      try {
+        database.exec(question.sql!);
+      } catch (error) {
+        throw new Error(`${question.id} reference SQL failed against ${question.dataset}: ${error instanceof Error ? error.message : String(error)}`);
+      } finally {
+        database.close();
+      }
+    }
+  });
+
+  it('uses valid dataset slugs for every linked question', () => {
+    for (const question of questions.filter((item) => item.dataset)) {
+      expect(datasets.some((dataset) => dataset.slug === question.dataset), question.id).toBe(true);
     }
   });
 

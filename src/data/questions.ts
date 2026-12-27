@@ -1,3 +1,8 @@
+import { guideQuestions } from './guideQuestions';
+import { examQuestions } from './examQuestions';
+
+export type QuestionTrack = 'UNIVERSITY' | 'GATE' | 'INTERVIEW' | 'PRACTICAL';
+
 export interface Question {
   id: string;
   type: 'NAT' | 'MCQ' | 'MSQ' | 'SQL' | 'Concept';
@@ -8,10 +13,17 @@ export interface Question {
   answer: string;
   solution: string;
   misconception: string;
+  track?: QuestionTrack;
+  options?: string[];
+  correctIndex?: number;
+  correctIndexes?: number[];
+  tolerance?: number;
+  dataset?: string;
+  sql?: string;
 }
 
-// A small original starter bank, aligned with the supplied implementation pack.
-export const questions: Question[] = [
+// Original starter items, aligned with the supplied implementation pack.
+const starterQuestions: Question[] = [
   {
     id: 'q-m09-nat-014', type: 'NAT', module: 'm09', lessonId: 'm09-l02', difficulty: 'Hard',
     prompt: 'A B+ tree internal node has a 4096-byte block, 12-byte search keys, and 8-byte block pointers. What is the maximum number of block pointers it can hold?',
@@ -76,3 +88,5 @@ export const questions: Question[] = [
     misconception: 'A DBMS is only a faster way to store files.',
   },
 ];
+
+export const questions: Question[] = [...starterQuestions, ...guideQuestions, ...examQuestions];

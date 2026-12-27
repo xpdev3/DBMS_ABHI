@@ -1,6 +1,7 @@
 import type { Lesson, Module } from './curriculum';
 import { module07Content } from './module07Content';
 import type { LessonContent } from './lessonTypes';
+import { lessonGuides } from './guides';
 
 export type { LessonContent, LessonSection, LessonExample, LessonQuiz, LessonVisual, LessonVisualStep } from './lessonTypes';
 
@@ -65,7 +66,21 @@ const detailedContent: Record<string, LessonContent> = {
 };
 
 export function getLessonContent(lesson: Lesson, module: Module): LessonContent {
-  const detailed = module07Content[lesson.id] ?? detailedContent[lesson.id];
+  // Keep the completed Module 07 pilot unchanged. Every other lesson uses its
+  // authored guide when available, with the older detailed notes as fallback.
+  const pilot = module07Content[lesson.id];
+  if (pilot) return pilot;
+  const guide = lessonGuides[lesson.id];
+  const detailed = detailedContent[lesson.id];
+  if (guide) {
+    return {
+      provenance: 'AUTHORED GUIDE',
+      intro: guide.summary,
+      estimatedMinutes: 8,
+      sections: detailed?.sections ?? [],
+      guide,
+    };
+  }
   if (detailed) return detailed;
   return {
     provenance: 'CURRICULUM PREVIEW',

@@ -57,17 +57,40 @@ self.onmessage = async (event) => {
       self.postMessage({ id, ok: true, schema: inspectSchema(database) });
       return;
     }
+    if (type === 'benchmark') {
+      const rows = Number(payload.rows);
+      if (![10000, 50000, 100000].includes(rows)) throw new Error('Benchmark scale must be 10,000, 50,000, or 100,000 rows.');
+      if (database) database.close();
+      database = new sql.Database();
+      database.exec('CREATE TABLE benchmark_products (id INTEGER PRIMARY KEY, category_id INTEGER NOT NULL, name TEXT NOT NULL, price REAL NOT NULL)');
+      const started = performance.now();
+      database.exec(`INSERT INTO benchmark_products WITH RECURSIVE seq(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM seq WHERE x < ${rows}) SELECT x, (x % 100) + 1, 'Product ' || x, (x % 10000) / 100.0 FROM seq`);
+      const generatedMs = performance.now() - started;
+      if (payload.index) database.exec('CREATE INDEX benchmark_category_idx ON benchmark_products(category_id)');
+      const readSql = 'SELECT id, name, price FROM benchmark_products WHERE category_id = 42 ORDER BY id LIMIT 20';
+      database.exec(readSql); // warm the engine and OS page cache
+      const readStarted = performance.now();
+      for (let iteration = 0; iteration < 5; iteration += 1) database.exec(readSql);
+      const readMs = (performance.now() - readStarted) / 5;
+      const writeStarted = performance.now();
+      database.exec(`INSERT INTO benchmark_products VALUES (${rows + 1}, 42, 'Benchmark write', 1.0)`);
+      const writeMs = performance.now() - writeStarted;
+      database.exec(`DELETE FROM benchmark_products WHERE id = ${rows + 1}`);
+      const plan = database.exec(`EXPLAIN QUERY PLAN ${readSql}`).map((result) => ({ columns: result.columns, values: result.values }));
+      self.postMessage({ id, ok: true, benchmark: { rows, index: Boolean(payload.index), generatedMs, readMs, writeMs, iterations: 5, plan }, schema: inspectSchema(database) });
+      return;
+    }
     if (!database) throw new Error('Load a dataset before running a query.');
-    if (type === 'query') {
-      const results = database.exec(payload.sql || '').map((result) => ({
+    if (type === 'query' || type === 'explain') {
+      const sql = String(payload.sql || '').trim().replace(/;\s*$/, '');
+      const results = database.exec(type === 'explain' ? `EXPLAIN QUERY PLAN ${sql}` : payload.sql || '').map((result) => ({
         columns: result.columns,
         values: result.values,
       }));
       self.postMessage({
         id,
         ok: true,
-        results,
-        rowsModified: database.getRowsModified(),
+        ...(type === 'explain' ? { plan: results } : { results, rowsModified: database.getRowsModified() }),
         schema: inspectSchema(database),
       });
       return;
