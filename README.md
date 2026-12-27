@@ -2,18 +2,20 @@
 
 An offline-first, interactive learning platform for Database Management Systems, built from the reference material supplied in Google Drive.
 
-DBMS Universe combines a connected curriculum atlas, concise lesson routes, a browser-native SQL workspace, virtual lab prototypes, practice questions, and progressive project workspaces. The current repository is a working foundation—not a claim that every lesson, lab, or question in the research blueprint is finished.
+DBMS Universe combines a connected curriculum atlas, authored lesson guides, a browser-native SQL workspace with SQLite, PGlite, and DuckDB, deterministic teaching labs, practice questions, and progressive project workspaces. Teaching models are explicitly labeled; they are not claims of production database-engine parity.
 
 ## What is included
 
-- **14 curriculum modules** with all **79 lessons enumerated in the supplied blueprint**. The blueprint's prose says 76; the discrepancy is documented rather than silently changing the source list.
+- **14 curriculum modules** with all **79 lessons enumerated in the supplied blueprint** and authored guides. The blueprint's prose says 76; the discrepancy is documented rather than silently changing the source list. Seven Module 07 interactive pilot records retain precedence.
+- **14 illustrated chapter books**, numbered visual lesson figures, formal lenses, and read-only worked SQL examples for every lesson. Geist/Geist Mono and the adopted shadcn New York primitives are hosted locally.
 - **Interactive curriculum atlas** with search, track filters, prerequisite context, and lesson navigation.
-- **SQL playground** using SQLite WASM in a dedicated Web Worker, with a five-second execution guard, eight versioned practice datasets, schema inspection, result grids, reset, and query history.
-- **20 laboratory routes**. FD closure, B+ tree, schedule analysis, and architecture tracing are interactive prototypes; the remaining routes preserve their lab blueprints for later implementation.
-- **Practice center** with a starter question bank, solutions, misconception notes, and local attempt tracking.
+- **SQL playground** with SQLite WASM in a dedicated Web Worker and a five-second execution guard, plus PGlite PostgreSQL and DuckDB-Wasm choices. It includes eight versioned practice datasets, schema inspection, real execution plans, result grids, reset, and query history.
+- **20 interactive laboratory routes** combining deterministic FD, B+ tree, schedule, architecture, storage, concurrency, recovery, and distributed-systems teaching models with browser-native engine experiments.
+- **Practice center** with **131 questions**, guide-specific deep links, combined filters, MCQ feedback, solutions, misconception notes, and local attempt tracking.
 - **10 project workspaces** with locally saved milestone checklists.
 - **Learning dashboard, notes, glossary, and architecture explorer**.
-- **Light, dark, and sepia themes**, responsive layouts, keyboard-friendly controls, and reduced-motion support.
+- **Original cinematic Canvas scenes** with manual playback, static alternatives, and reduced-motion support.
+- **Light, dark, and sepia themes**, responsive layouts, and keyboard-friendly controls.
 
 The SQL engine and learning state are local to the browser. There is no required backend, account, or cloud sync in this foundation.
 
@@ -41,8 +43,8 @@ npm run preview
 npm run check          # Astro and TypeScript diagnostics
 npm run build          # Static site build
 npm run test:unit      # Engine and property tests
-npm run test:sql-corpus # Execute all seed files and starter queries
-npm run test:e2e       # Playwright smoke tests (install browsers first)
+npm run test:sql-corpus # Execute seed files, starter queries, and linked question SQL
+npm run test:e2e       # Playwright interaction and Axe accessibility tests
 ```
 
 To install the browser used by the smoke tests:
@@ -51,7 +53,7 @@ To install the browser used by the smoke tests:
 npx playwright install chromium
 ```
 
-The SQL corpus currently executes all eight seed files and their starter queries, plus constraint checks for AtlasMart and RailGrid. Engine tests include randomized B+ tree invariants and schedule analysis examples.
+The SQL corpus executes all eight seed files and their starter queries, every SQLite-linked question reference query, and constraint checks for AtlasMart and RailGrid. Engine tests include randomized B+ tree invariants and schedule analysis examples. The browser suite covers guide/lab/practice interactions, responsive layouts, keyboard focus, and Axe WCAG checks.
 
 ## Project structure
 

@@ -15,6 +15,16 @@ export interface SqlResult {
   values: unknown[][];
 }
 
+export interface BenchmarkResult {
+  rows: number;
+  index: boolean;
+  generatedMs: number;
+  readMs: number;
+  writeMs: number;
+  iterations: number;
+  plan: SqlResult[];
+}
+
 export interface SqlWorkerResponse {
   id: number;
   ok: boolean;
@@ -22,6 +32,8 @@ export interface SqlWorkerResponse {
   schema?: SqlTable[];
   results?: SqlResult[];
   rowsModified?: number;
+  plan?: unknown;
+  benchmark?: BenchmarkResult;
 }
 
 interface PendingRequest {
@@ -32,22 +44,35 @@ interface PendingRequest {
 
 /** A small timeout-guarded client for the SQLite Web Worker. */
 export class SqlWorkerClient {
+  readonly engine = 'sqlite' as const;
   private worker: Worker | null = null;
   private requestId = 0;
   private pending = new Map<number, PendingRequest>();
   hasDatabase = false;
 
   async load(seed: string): Promise<SqlWorkerResponse> {
-    const response = await this.request('load', { seed });
+    const response = await this.request('load', { seed }, 30_000);
     if (!response.ok) throw new Error(response.error || 'Could not load the dataset.');
     this.hasDatabase = true;
     return response;
   }
 
-  async query(sql: string): Promise<SqlWorkerResponse> {
-    const response = await this.request('query', { sql }, 5000);
+  async query(sql: string, timeout = 5000): Promise<SqlWorkerResponse> {
+    const response = await this.request('query', { sql }, timeout);
     if (!response.ok) throw new Error(response.error || 'The query could not be executed.');
     return response;
+  }
+
+  async explain(sql: string): Promise<SqlWorkerResponse> {
+    const response = await this.request('explain', { sql }, 5000);
+    if (!response.ok) throw new Error(response.error || 'The execution plan could not be generated.');
+    return response;
+  }
+
+  async benchmark(rows: 10_000 | 50_000 | 100_000, index: boolean): Promise<BenchmarkResult> {
+    const response = await this.request('benchmark', { rows, index }, 120_000);
+    if (!response.ok || !response.benchmark) throw new Error(response.error || 'The SQLite benchmark could not be completed.');
+    return response.benchmark;
   }
 
   dispose() {

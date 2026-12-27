@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react';
+import { readSnapshot, toggleLesson } from '../lib/learnerStore';
 
 export default function LessonProgress({ lessonId }: { lessonId: string }) {
   const [complete, setComplete] = useState(false);
 
   useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem('dbms-lesson-progress') || '{}') as Record<string, boolean>;
-    setComplete(Boolean(saved[lessonId]));
+    setComplete(Boolean(readSnapshot().lessonProgress[lessonId]));
   }, [lessonId]);
 
   const toggle = () => {
-    const saved = JSON.parse(localStorage.getItem('dbms-lesson-progress') || '{}') as Record<string, boolean>;
-    const next = { ...saved, [lessonId]: !complete };
-    localStorage.setItem('dbms-lesson-progress', JSON.stringify(next));
-    setComplete(!complete);
+    const snapshot = toggleLesson(lessonId);
+    setComplete(Boolean(snapshot.lessonProgress[lessonId]));
   };
 
   return (

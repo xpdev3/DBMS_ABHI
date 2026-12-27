@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GateExam from '../../components/GateExam';
+---
+
+<BaseLayout title="GATE CS Mock Exam" description="Take a timed, locally graded GATE CS database exam with a scientific calculator and misconception report.">
+  <div class="container page-header"><span class="eyebrow">Examination center</span><h1>Timed practice. Honest feedback.</h1><p>Answer GATE-style database questions under a real countdown, then review every missed concept and misconception.</p></div>
+  <div class="container page-section-sm"><GateExam client:load /></div>
+</BaseLayout>

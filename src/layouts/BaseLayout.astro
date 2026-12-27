@@ -1,12 +1,8 @@
 ---
-import '../styles/global.css';
-import '../styles/components.css';
-import '../styles/playground.css';
-import '../styles/labs.css';
-import '../styles/practice.css';
-import '../styles/projects.css';
-import '../styles/dashboard.css';
-import '../styles/notes.css';
+import '../styles/design-system.css';
+import '../styles/workspace.css';
+import '../styles/cinematic.css';
+import GlobalSearch from '../components/GlobalSearch';
 
 interface Props {
   title?: string;
@@ -26,14 +22,18 @@ const pageTitle = title.includes('DBMS Universe') ? title : `${title} · DBMS Un
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f7f8fc" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%233157d5%22/><text x=%2250%22 y=%2268%22 text-anchor=%22middle%22 font-size=%2254%22 font-family=%22monospace%22 fill=%22white%22>D</text></svg>" />
+    <meta name="theme-color" content="#f5f6fa" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%234f46e5%22/><text x=%2250%22 y=%2268%22 text-anchor=%22middle%22 font-size=%2254%22 font-family=%22monospace%22 fill=%22white%22>D</text></svg>" />
     <title>{pageTitle}</title>
     <script is:inline>
       (() => {
         const saved = localStorage.getItem('dbms-theme');
         const theme = saved === 'dark' || saved === 'sepia' ? saved : 'light';
         document.documentElement.dataset.theme = theme;
+        const savedReadingFont = localStorage.getItem('dbms-reading-font');
+        if (savedReadingFont === 'serif') document.documentElement.dataset.readingFont = 'serif';
+        const preferredDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (!saved && preferredDark) document.documentElement.dataset.theme = 'dark';
       })();
     </script>
   </head>
@@ -41,7 +41,7 @@ const pageTitle = title.includes('DBMS Universe') ? title : `${title} · DBMS Un
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="/" aria-label="DBMS Universe home">
+        <a class="brand" href="/">
           <span class="brand-mark" aria-hidden="true">D/</span>
           <span>DBMS <strong>Universe</strong></span>
         </a>
@@ -51,11 +51,16 @@ const pageTitle = title.includes('DBMS Universe') ? title : `${title} · DBMS Un
           <a class="nav-link" href="/labs">Labs</a>
           <a class="nav-link" href="/practice">Practice</a>
           <a class="nav-link" href="/projects">Projects</a>
+          <a class="nav-link" href="/search">Search</a>
         </nav>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Change color theme" title="Cycle light, dark, and sepia themes">
-          <span class="theme-dot" aria-hidden="true"></span>
-          <span data-theme-label>Light</span>
-        </button>
+        <div class="header-actions">
+          <GlobalSearch client:load />
+          <button type="button" class="reading-toggle" id="reading-font-toggle" aria-label="Toggle serif reading" aria-pressed="false" onclick="document.documentElement.dataset.readingFont = document.documentElement.dataset.readingFont === 'serif' ? 'sans' : 'serif'; localStorage.setItem('dbms-reading-font', document.documentElement.dataset.readingFont); this.setAttribute('aria-pressed', String(document.documentElement.dataset.readingFont === 'serif'));">Serif reading</button>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Theme: Light. Change color theme" title="Cycle light, dark, and sepia themes">
+            <span class="theme-dot" aria-hidden="true"></span>
+            <span data-theme-label>Light</span>
+          </button>
+        </div>
       </div>
     </header>
     <main id="main-content">
@@ -95,6 +100,8 @@ const pageTitle = title.includes('DBMS Universe') ? title : `${title} · DBMS Un
           update();
         });
         update();
+        const readingButton = document.getElementById('reading-font-toggle');
+        if (readingButton) readingButton.setAttribute('aria-pressed', String(document.documentElement.dataset.readingFont === 'serif'));
       })();
     </script>
   </body>

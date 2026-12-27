@@ -1,54 +1,81 @@
 import { useEffect, useMemo, useState } from 'react';
 import { modules } from '../data/curriculum';
-import { projects } from '../data/projects';
+import { questions } from '../data/questions';
+import { exportSnapshot, importSnapshot, moduleMastery, prerequisiteGaps, readSnapshot, type LearnerSnapshot } from '../lib/learnerStore';
+import { gradeReviewCard, listDueReviewCards } from '../lib/spacedRepetition';
+import type { ReviewCard } from '../lib/learnerStore';
+import { readExamResults, type ExamResult } from '../lib/exam';
 
-type Attempt = { questionId: string; correct: boolean; attemptedAt: string };
-
-function readJson<T>(key: string, fallback: T): T {
-  try {
-    return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)) as T;
-  } catch {
-    return fallback;
-  }
+function downloadJson(text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = 'dbms-universe-progress.json';
+  anchor.click();
+  URL.revokeObjectURL(url);
 }
 
 export default function LearningDashboard() {
-  const [lessonProgress, setLessonProgress] = useState<Record<string, boolean>>({});
-  const [attempts, setAttempts] = useState<Attempt[]>([]);
-  const [projectProgress, setProjectProgress] = useState<Record<string, string[]>>({});
+  const [snapshot, setSnapshot] = useState<LearnerSnapshot>({ version: 1, lessonProgress: {}, attempts: [], projectProgress: {}, labProgress: {}, reviewCards: [] });
+  const [dueCards, setDueCards] = useState<ReviewCard[]>([]);
+  const [examResults, setExamResults] = useState<ExamResult[]>([]);
+  const [message, setMessage] = useState('');
+
+  const refreshDue = () => { void listDueReviewCards().then(setDueCards); };
 
   useEffect(() => {
-    setLessonProgress(readJson('dbms-lesson-progress', {}));
-    setAttempts(readJson('dbms-question-attempts', []));
-    setProjectProgress(readJson('dbms-project-milestones', {}));
+    setSnapshot(readSnapshot());
+    setExamResults(readExamResults());
+    refreshDue();
   }, []);
 
-  const completedLessons = Object.values(lessonProgress).filter(Boolean).length;
-  const correct = attempts.filter((attempt) => attempt.correct).length;
-  const accuracy = attempts.length ? Math.round((correct / attempts.length) * 100) : 0;
-  const completedMilestones = Object.values(projectProgress).reduce((total, items) => total + items.length, 0);
-  const moduleRows = useMemo(() => modules.map((module) => {
-    const completed = module.lessons.filter((lesson) => lessonProgress[lesson.id]).length;
-    return { ...module, completed, percent: Math.round((completed / module.lessons.length) * 100) };
-  }), [lessonProgress]);
+  const completedLessons = Object.values(snapshot.lessonProgress).filter(Boolean).length;
+  const correct = snapshot.attempts.filter((attempt) => attempt.correct).length;
+  const accuracy = snapshot.attempts.length ? Math.round((correct / snapshot.attempts.length) * 100) : 0;
+  const completedMilestones = Object.values(snapshot.projectProgress).reduce((total, items) => total + items.length, 0);
+  const moduleRows = useMemo(() => modules.map((module) => ({ ...module, ...moduleMastery(module, snapshot) })), [snapshot]);
+  const gaps = useMemo(() => prerequisiteGaps(modules, snapshot), [snapshot]);
 
-  const exportProgress = () => {
-    const data = { exportedAt: new Date().toISOString(), lessonProgress, attempts, projectProgress };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'dbms-universe-progress.json';
-    anchor.click();
-    URL.revokeObjectURL(url);
+  const exportProgress = () => downloadJson(exportSnapshot(snapshot));
+  const importProgress = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const next = importSnapshot(await file.text());
+      setSnapshot(next);
+      setMessage('Progress imported successfully.');
+      refreshDue();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'The progress file could not be imported.');
+    }
+  };
+  const grade = (card: ReviewCard, rating: 'again' | 'hard' | 'good' | 'easy') => {
+    void gradeReviewCard(card, rating).then(() => {
+      refreshDue();
+      setSnapshot(readSnapshot());
+    });
   };
 
   return (
     <div className="stack" style={{ gap: 22 }}>
-      <div className="practice-stats"><div><strong>{completedLessons}</strong><span>lessons completed</span></div><div><strong>{accuracy}%</strong><span>question accuracy</span></div><div><strong>{completedMilestones}</strong><span>project milestones</span></div><div><strong>{projects.length}</strong><span>project paths</span></div></div>
-      <div className="row-between wrap"><div><span className="eyebrow">Your learning map</span><h2 style={{ marginTop: 8 }}>Module progress</h2></div><button type="button" className="button button-secondary button-small" onClick={exportProgress}>Export progress JSON</button></div>
-      <div className="dashboard-grid">{moduleRows.map((module) => <a className="dashboard-module" href={`/atlas#${module.id}`} key={module.id}><div className="row-between"><span className="mono">{module.id.toUpperCase()}</span><span className="mono">{module.percent}%</span></div><h3>{module.title}</h3><div className="progress-track"><span style={{ width: `${module.percent}%` }} /></div><span className="faint">{module.completed}/{module.lessons.length} lessons</span></a>)}</div>
-      <div className="grid grid-2"><div className="card card-pad"><span className="eyebrow">Recent practice</span><h3 style={{ marginTop: 10 }}>Attempt history</h3>{attempts.length === 0 ? <p className="muted">Complete a practice question to start your history.</p> : <div className="stack">{[...attempts].reverse().slice(0, 5).map((attempt, index) => <div className="row-between" key={index}><span className="mono faint">{attempt.questionId}</span><span className={`badge ${attempt.correct ? 'badge-green' : 'badge-amber'}`}>{attempt.correct ? 'Correct' : 'Review'}</span></div>)}</div>}<a className="text-link" href="/practice" style={{ display: 'inline-block', marginTop: 16 }}>Open practice center →</a></div><div className="card card-pad"><span className="eyebrow">Keep moving</span><h3 style={{ marginTop: 10 }}>Your next best action</h3><p className="muted">Pick an incomplete module, do one focused lab, and mark a lesson complete. Small loops beat passive browsing.</p><div className="button-row"><a className="button button-primary button-small" href="/atlas">Choose a module</a><a className="button button-secondary button-small" href="/labs">Open a lab</a></div></div></div>
-      <p className="faint" style={{ fontSize: 12 }}>Dashboard data is stored locally in this browser. Export a JSON copy to keep a backup.</p>
+      <div className="practice-stats"><div><strong>{completedLessons}</strong><span>lessons completed</span></div><div><strong>{accuracy}%</strong><span>question accuracy</span></div><div><strong>{completedMilestones}</strong><span>project milestones</span></div><div><strong>{dueCards.length}</strong><span>reviews due</span></div></div>
+      {message && <div className="callout callout-green" role="status">{message}</div>}
+      <div className="row-between wrap"><div><span className="eyebrow">Your learning map</span><h2 style={{ marginTop: 8 }}>Module mastery</h2></div><div className="button-row"><label className="button button-secondary button-small file-button">Import progress JSON<input type="file" accept=".json,application/json" onChange={(event) => void importProgress(event.target.files?.[0])} /></label><button type="button" className="button button-secondary button-small" onClick={exportProgress}>Export progress JSON</button></div></div>
+      <div className="dashboard-grid">{moduleRows.map((module) => <a className="dashboard-module" href={`/atlas#${module.id}`} key={module.id}><div className="row-between"><span className="mono">{module.id.toUpperCase()}</span><span className="mono">{module.score}% mastery</span></div><h3>{module.title}</h3><div className="progress-track" role="progressbar" aria-label={`${module.id} mastery`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={module.score}><span style={{ width: `${module.score}%` }} /></div><span className="faint">{module.completedLessons}/{module.lessons.length} lessons · {module.assessmentAttempts} attempts</span></a>)}</div>
+
+      <section id="reviews" className="card card-pad" aria-labelledby="reviews-heading">
+        <div className="row-between"><div><span className="eyebrow">FSRS · IndexedDB</span><h2 id="reviews-heading" style={{ marginTop: 8 }}>Spaced repetition</h2></div><span className="badge badge-accent">{dueCards.length} due</span></div>
+        {dueCards.length === 0 ? <p className="muted" style={{ marginTop: 12 }}>No cards are due. Missed or checked practice questions will appear here when their next review is due.</p> : <div className="stack" style={{ marginTop: 16 }}>{dueCards.map((card) => {
+          const question = questions.find((item) => item.id === card.id);
+          return <div className="card card-pad" key={card.id}><div className="row-between wrap"><div><span className="mono faint">{card.id}</span><p>{question?.prompt ?? `Review ${card.module} material`}</p></div><span className="badge">{card.state} · {card.reps} reps</span></div><div className="button-row"><a className="button button-secondary button-small" href={`/practice?question=${card.id}`}>Open question</a>{(['again', 'hard', 'good', 'easy'] as const).map((rating) => <button type="button" className="button button-small button-secondary" key={rating} onClick={() => grade(card, rating)}>{rating[0].toUpperCase() + rating.slice(1)}</button>)}</div></div>;
+        })}</div>}
+      </section>
+
+      {examResults.length > 0 && <section className="card card-pad"><div className="row-between wrap"><div><span className="eyebrow">Latest examination</span><h2 style={{ marginTop: 8 }}>GATE mock · {examResults.at(-1)?.score}/{examResults.at(-1)?.total}</h2></div><a className="button button-secondary button-small" href="/practice/gate">Retake exam</a></div><p className="muted">Submitted {examResults.at(-1)?.submittedAt ? new Date(examResults.at(-1)!.submittedAt).toLocaleString() : 'recently'} · {examResults.length} saved attempt{examResults.length === 1 ? '' : 's'}.</p><a className="text-link" href="/practice/gate">Review the misconception report →</a></section>}
+
+      {gaps.length > 0 && <section className="card card-pad"><span className="eyebrow">Prerequisite gap detector</span><h2 style={{ marginTop: 8 }}>Targeted refreshers</h2><div className="stack" style={{ marginTop: 12 }}>{gaps.map((gap) => <div className="callout callout-amber" key={`${gap.module}-${gap.prerequisite}`}><strong>{gap.module.toUpperCase()} needs {gap.prerequisite.toUpperCase()}</strong><p>{gap.missed} missed attempt(s) suggest a focused refresher.</p>{gap.lessonId && <a className="text-link" href={`/learn/${gap.prerequisite}/${gap.lessonId}`}>Open the prerequisite lesson →</a>}</div>)}</div></section>}
+
+      <div className="grid grid-2"><div className="card card-pad"><span className="eyebrow">Recent practice</span><h3 style={{ marginTop: 10 }}>Attempt history</h3>{snapshot.attempts.length === 0 ? <p className="muted">Complete a practice question to start your history.</p> : <div className="stack">{[...snapshot.attempts].reverse().slice(0, 5).map((attempt, index) => <div className="row-between" key={index}><span className="mono faint">{attempt.questionId}</span><span className={`badge ${attempt.correct ? 'badge-green' : 'badge-amber'}`}>{attempt.correct ? 'Correct' : 'Review'}</span></div>)}</div>}<a className="text-link" href="/practice" style={{ display: 'inline-block', marginTop: 16 }}>Open practice center →</a></div><div className="card card-pad"><span className="eyebrow">Keep moving</span><h3 style={{ marginTop: 10 }}>Your next best action</h3><p className="muted">Pick an incomplete module, do one focused lab, and mark a lesson complete. Small loops beat passive browsing.</p><div className="button-row"><a className="button button-primary button-small" href="/atlas">Choose a module</a><a className="button button-secondary button-small" href="/labs">Open a lab</a></div></div></div>
+      <p className="faint" style={{ fontSize: 12 }}>Dashboard data is stored locally in this browser. Mastery blends lesson completion (15%), lab checkpoints (25%), and assessment accuracy (60%). Export a JSON copy to keep a backup.</p>
     </div>
   );
 }

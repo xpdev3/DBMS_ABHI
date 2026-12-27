@@ -1,0 +1,27 @@
+.search-trigger { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); font-size: 13px; }
+.search-trigger:hover { border-color: var(--accent); color: var(--accent); }
+.search-trigger kbd { padding: 1px 4px; border: 1px solid var(--line-strong); border-radius: 4px; font-family: var(--font-mono); font-size: 10px; }
+.search-trigger kbd::before { content: '⌘K'; }
+.search-backdrop { position: fixed; z-index: 100; inset: 0; display: grid; place-items: start center; padding: 10vh 20px 20px; background: rgba(10, 18, 32, 0.55); }
+.search-palette { width: min(760px, 100%); max-height: 80vh; overflow-y: auto; padding: 20px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface-raised); box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25); }
+.search-input { min-height: 50px; margin: 16px 0; font-size: 16px; }
+.search-results { display: grid; gap: 10px; max-height: 48vh; overflow-y: auto; margin-bottom: 14px; }
+.search-result { display: block; padding: 15px; box-shadow: none; }
+.search-result h3 { margin: 8px 0 5px; font-size: 16px; }
+.search-result p { margin: 0 0 8px; font-size: 13px; }
+.search-result .text-link { font-size: 12px; }
+.file-button { position: relative; overflow: hidden; }
+.file-button input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-button:focus-within { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+.plan-json { margin: 0; padding: 16px; color: var(--ink); font: 12px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.results-heading .button-row { gap: 6px; }
+.results-heading [role='tab'] { min-height: 36px; padding: 6px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); }
+.results-heading [role='tab'].is-active { background: var(--accent-soft); color: var(--accent); }
+.reading-toggle { min-height: 44px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); font-size: 13px; }
+html[data-reading-font='serif'] .lesson-content,
+html[data-reading-font='serif'] .guide-experience,
+html[data-reading-font='serif'] .prose { font-family: 'Newsreader', 'Source Serif 4', Georgia, serif; }
+html[data-reading-font='serif'] .lesson-content-header p,
+html[data-reading-font='serif'] .guide-experience p { font-size: 18px; }
+@media (max-width: 1000px) { .search-trigger kbd { display: none; } }
+@media (max-width: 700px) { .search-backdrop { padding: 12px; } .search-palette { padding: 14px; max-height: 90vh; } .search-trigger { padding-inline: 9px; } }

@@ -11,13 +11,6 @@ interface Split {
   right: BPlusTreeNode;
 }
 
-let nodeSequence = 0;
-
-function node(leaf: boolean, keys: number[] = [], children: BPlusTreeNode[] = []): BPlusTreeNode {
-  nodeSequence += 1;
-  return { id: `n${nodeSequence}`, keys, children, leaf };
-}
-
 function lowerBound(keys: number[], target: number) {
   let low = 0;
   let high = keys.length;
@@ -38,18 +31,24 @@ export class BPlusTree {
   readonly order: number;
   root: BPlusTreeNode;
   private reads = 0;
+  private nodeSequence = 0;
 
   constructor(order = 4, initialKeys: number[] = []) {
     if (!Number.isInteger(order) || order < 3 || order > 7) throw new Error('Order must be an integer from 3 to 7.');
     this.order = order;
-    this.root = node(true);
+    this.root = this.node(true);
     initialKeys.forEach((key) => this.insert(key));
+  }
+
+  private node(leaf: boolean, keys: number[] = [], children: BPlusTreeNode[] = []): BPlusTreeNode {
+    this.nodeSequence += 1;
+    return { id: `n${this.nodeSequence}`, keys, children, leaf };
   }
 
   insert(key: number) {
     if (!Number.isFinite(key)) throw new Error('Keys must be finite numbers.');
     const split = this.insertInto(this.root, key);
-    if (split) this.root = node(false, [split.key], [this.root, split.right]);
+    if (split) this.root = this.node(false, [split.key], [this.root, split.right]);
   }
 
   insertMany(keys: number[]) {
@@ -140,7 +139,7 @@ export class BPlusTree {
   private splitLeaf(current: BPlusTreeNode): Split {
     const middle = Math.ceil(current.keys.length / 2);
     const rightKeys = current.keys.splice(middle);
-    const right = node(true, rightKeys);
+    const right = this.node(true, rightKeys);
     right.next = current.next;
     current.next = right;
     return { key: rightKeys[0], right };
@@ -149,7 +148,7 @@ export class BPlusTree {
   private splitInternal(current: BPlusTreeNode): Split {
     const middle = Math.floor(current.keys.length / 2);
     const promoted = current.keys[middle];
-    const right = node(false, current.keys.slice(middle + 1), current.children.slice(middle + 1));
+    const right = this.node(false, current.keys.slice(middle + 1), current.children.slice(middle + 1));
     current.keys = current.keys.slice(0, middle);
     current.children = current.children.slice(0, middle + 1);
     return { key: promoted, right };

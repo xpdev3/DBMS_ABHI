@@ -6,6 +6,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4321',
     headless: true,
+    launchOptions: { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH },
   },
   webServer: {
     command: 'npm run dev -- --port 4321',

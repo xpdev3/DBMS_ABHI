@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { modules, trackLabels, type Track } from '../data/curriculum';
+import { Badge } from './ui/badge';
+import { Button } from './ui/button';
+import { Card } from './ui/card';
+import { Input } from './ui/input';
 
 const tracks = Object.keys(trackLabels) as Track[];
 
@@ -31,7 +35,7 @@ export default function CurriculumAtlas() {
       <div className="filter-bar" aria-label="Curriculum filters">
         <label className="filter-field" style={{ flex: '1 1 260px' }}>
           <span className="field-label">Search lessons</span>
-          <input className="input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try ‘normalization’ or ‘B+ tree’" />
+          <Input className="input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try ‘normalization’ or ‘B+ tree’" />
         </label>
         <label className="filter-field">
           <span className="field-label">Learning track</span>
@@ -40,7 +44,7 @@ export default function CurriculumAtlas() {
             {tracks.map((item) => <option key={item} value={item}>{trackLabels[item]}</option>)}
           </select>
         </label>
-        <span className="badge badge-accent" style={{ alignSelf: 'center' }}>{filteredModules.length} {filteredModules.length === 1 ? 'module' : 'modules'}</span>
+        <Badge className="badge badge-accent" style={{ alignSelf: 'center' }}>{filteredModules.length} {filteredModules.length === 1 ? 'module' : 'modules'}</Badge>
       </div>
 
       <div className="atlas-layout">
@@ -49,9 +53,10 @@ export default function CurriculumAtlas() {
           <p className="atlas-mobile-hint">Scroll the module list to browse {filteredModules.length === 1 ? 'the matching module' : `all ${filteredModules.length} modules`}.</p>
           <div className="atlas-module-list">
             {filteredModules.map((module) => (
-              <button
+              <Button
                 type="button"
                 key={module.id}
+                variant="ghost"
                 className={`atlas-module-button${visibleSelected?.id === module.id ? ' is-active' : ''}`}
                 onClick={() => setSelectedId(module.id)}
                 aria-pressed={visibleSelected?.id === module.id}
@@ -59,13 +64,13 @@ export default function CurriculumAtlas() {
                 <span className="module-number">{String(module.number).padStart(2, '0')}</span>
                 <span><strong>{module.title}</strong><small>{module.lessons.length} lessons</small></span>
                 <span aria-hidden="true">›</span>
-              </button>
+              </Button>
             ))}
             {filteredModules.length === 0 && <div className="empty-state">No modules match that search.</div>}
           </div>
         </aside>
 
-        <section className="card card-pad atlas-detail" aria-live="polite">
+        <Card className="card card-pad atlas-detail" aria-live="polite">
           {visibleSelected ? (
             <>
               <div className="row-between wrap">
@@ -79,6 +84,7 @@ export default function CurriculumAtlas() {
                 {visibleSelected.prerequisites.length > 0 && <span className="badge">Prerequisites: {visibleSelected.prerequisites.join(', ')}</span>}
                 {visibleSelected.prerequisites.length === 0 && <span className="badge badge-green">Start here</span>}
               </div>
+              <div className="button-row" style={{ marginBottom: 20 }}><Button asChild size="sm" className="button button-primary button-small"><a href={`/learn/${visibleSelected.id}`}>Open illustrated chapter</a></Button></div>
               <hr className="divider" />
               <div className="lesson-list">
                 {visibleSelected.lessons.map((lesson, index) => (
@@ -91,14 +97,14 @@ export default function CurriculumAtlas() {
               </div>
             </>
           ) : <div className="empty-state">Choose a module to see its lessons.</div>}
-        </section>
+        </Card>
       </div>
       <div className="callout callout-green">
         <strong>New here? Start with a clear first step.</strong>
         <p className="muted" style={{ marginTop: 6 }}>Begin with Module 01, or jump into a practice question and learn by reasoning it through.</p>
         <div className="button-row" style={{ marginTop: 14 }}>
-          <a className="button button-primary button-small" href={`/learn/${modules[0].id}/${modules[0].lessons[0].id}`}>Start the first lesson <span aria-hidden="true">→</span></a>
-          <a className="button button-secondary button-small" href="/practice">Try a practice question</a>
+          <Button asChild className="button button-primary button-small"><a href={`/learn/${modules[0].id}/${modules[0].lessons[0].id}`}>Start the first lesson <span aria-hidden="true">→</span></a></Button>
+          <Button asChild variant="outline" className="button button-secondary button-small"><a href="/practice">Try a practice question</a></Button>
         </div>
       </div>
     </div>

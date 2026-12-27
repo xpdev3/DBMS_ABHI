@@ -1,8 +1,10 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  devToolbar: { enabled: false },
   integrations: [react(), mdx()],
   server: {
     host: '0.0.0.0',
@@ -10,6 +12,7 @@ export default defineConfig({
     allowedHosts: true,
   },
   vite: {
+    plugins: [tailwindcss()],
     server: {
       allowedHosts: true,
     },

@@ -1,29 +1,23 @@
 import { useEffect, useState } from 'react';
+import { readSnapshot, toggleProjectMilestone } from '../lib/learnerStore';
 
 export default function ProjectMilestones({ projectId, milestones }: { projectId: string; milestones: string[] }) {
   const [completed, setCompleted] = useState<string[]>([]);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('dbms-project-milestones') || '{}') as Record<string, string[]>;
-      setCompleted(saved[projectId] || []);
-    } catch {
-      setCompleted([]);
-    }
+    setCompleted(readSnapshot().projectProgress[projectId] || []);
   }, [projectId]);
 
   const toggle = (milestone: string) => {
-    const next = completed.includes(milestone) ? completed.filter((item) => item !== milestone) : [...completed, milestone];
-    const saved = JSON.parse(localStorage.getItem('dbms-project-milestones') || '{}') as Record<string, string[]>;
-    localStorage.setItem('dbms-project-milestones', JSON.stringify({ ...saved, [projectId]: next }));
-    setCompleted(next);
+    const snapshot = toggleProjectMilestone(projectId, milestone);
+    setCompleted(snapshot.projectProgress[projectId] || []);
   };
 
-  const progress = Math.round((completed.length / milestones.length) * 100);
+  const progress = milestones.length ? Math.round((completed.length / milestones.length) * 100) : 0;
   return (
     <div className="milestone-tracker">
       <div className="row-between"><span className="eyebrow">Milestone tracker</span><span className="mono">{completed.length}/{milestones.length} · {progress}%</span></div>
-      <div className="progress-track" aria-label={`${progress}% complete`}><span style={{ width: `${progress}%` }} /></div>
+      <div className="progress-track" role="progressbar" aria-label="Project milestone progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: `${progress}%` }} /></div>
       <div className="stack">{milestones.map((milestone, index) => <label className={`milestone ${completed.includes(milestone) ? 'is-complete' : ''}`} key={milestone}><input type="checkbox" checked={completed.includes(milestone)} onChange={() => toggle(milestone)} /><span className="milestone-number">{String(index + 1).padStart(2, '0')}</span><span>{milestone}</span></label>)}</div>
       <p className="faint" style={{ fontSize: 12 }}>Progress is saved locally in this browser.</p>
     </div>
