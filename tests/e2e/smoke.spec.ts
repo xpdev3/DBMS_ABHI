@@ -1,28 +1,28 @@
 import { expect, test } from '@playwright/test';
 
 test('home and curriculum routes render', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { name: /Learn the database/ })).toBeVisible();
-  await page.goto('/atlas');
+  await page.goto('/atlas', { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { name: /Follow the ideas/ })).toBeVisible();
   await expect(page.getByText(/module index/i).first()).toBeVisible();
 });
 
 test('SQL playground loads a dataset and returns rows', async ({ page }) => {
-  await page.goto('/playground');
+  await page.goto('/playground', { waitUntil: 'networkidle' });
   await expect(page.getByRole('button', { name: /Run query/ })).toBeEnabled({ timeout: 15_000 });
   await page.getByRole('button', { name: /Run query/ }).click();
   await expect(page.getByText(/rows? returned/)).toBeVisible({ timeout: 15_000 });
 });
 
 test('lab prototype renders', async ({ page }) => {
-  await page.goto('/labs/lab-bplustree');
+  await page.goto('/labs/lab-bplustree', { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { name: 'B+ Tree Laboratory' })).toBeVisible();
   await expect(page.getByText(/Teaching model/)).toBeVisible();
 });
 
 test('learner can follow a lesson to module practice', async ({ page }) => {
-  await page.goto('/atlas');
+  await page.goto('/atlas', { waitUntil: 'networkidle' });
   await expect(page.getByRole('link', { name: /Start the first lesson/ })).toBeVisible();
   await page.getByLabel('Search lessons').fill('normalization');
   await expect(page.locator('.atlas-module-button')).toHaveCount(1);
@@ -38,7 +38,7 @@ test('learner can follow a lesson to module practice', async ({ page }) => {
 
 test('desktop lesson keeps a wide reading column beside its navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/learn/m09/m09-l02');
+  await page.goto('/learn/m09/m09-l02', { waitUntil: 'networkidle' });
   const layout = await page.evaluate(() => {
     const rect = (selector: string) => {
       const bounds = document.querySelector(selector)?.getBoundingClientRect();
@@ -53,30 +53,30 @@ test('desktop lesson keeps a wide reading column beside its navigation', async (
 
 test('mobile atlas explains module list scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/atlas');
+  await page.goto('/atlas', { waitUntil: 'networkidle' });
   await expect(page.getByText('Scroll the module list to browse all 14 modules.')).toBeVisible();
 });
 
 test('Module 07 pilot has authored interactive lessons', async ({ page }) => {
   for (const lessonId of ['m07-l01', 'm07-l02', 'm07-l03', 'm07-l04', 'm07-l05', 'm07-l06', 'm07-l07']) {
-    await page.goto(`/learn/m07/${lessonId}`);
+    await page.goto(`/learn/m07/${lessonId}`, { waitUntil: 'networkidle' });
     await expect(page.locator('.lesson-content.is-interactive')).toBeVisible();
     await expect(page.getByText('CURRICULUM PREVIEW')).toHaveCount(0);
   }
 });
 
 test('authored guides render outside the Module 07 pilot', async ({ page }) => {
-  await page.goto('/learn/m01/m01-l02');
+  await page.goto('/learn/m01/m01-l02', { waitUntil: 'networkidle' });
   await expect(page.getByText('AUTHORED GUIDE', { exact: true })).toBeVisible();
   await expect(page.locator('.guide-experience')).toBeVisible();
   await expect(page.getByText('CURRICULUM PREVIEW', { exact: true })).toHaveCount(0);
-  await page.goto('/learn/m02/m02-l01');
+  await page.goto('/learn/m02/m02-l01', { waitUntil: 'networkidle' });
   await expect(page.getByText('AUTHORED GUIDE', { exact: true })).toBeVisible();
   await expect(page.locator('.lesson-content.is-interactive')).toBeVisible();
 });
 
 test('Module 07 example and quiz respond to learner input', async ({ page }) => {
-  await page.goto('/learn/m07/m07-l02');
+  await page.goto('/learn/m07/m07-l02', { waitUntil: 'networkidle' });
   await expect(page.getByText('Concept map', { exact: true })).toBeVisible();
   await expect(page.getByText('Worked example')).toBeVisible();
   await page.getByRole('button', { name: /Next step/ }).click();
@@ -88,7 +88,7 @@ test('Module 07 example and quiz respond to learner input', async ({ page }) => 
 });
 
 test('authored guide reveals a complete solved problem', async ({ page }) => {
-  await page.goto('/learn/m08/m08-l02');
+  await page.goto('/learn/m08/m08-l02', { waitUntil: 'networkidle' });
   await expect(page.locator('.guide-math')).toBeVisible();
   await page.getByRole('button', { name: /Reveal next step/ }).click();
   await page.getByRole('button', { name: /Reveal next step/ }).click();
@@ -97,14 +97,14 @@ test('authored guide reveals a complete solved problem', async ({ page }) => {
 });
 
 test('labs respond to learner controls', async ({ page }) => {
-  await page.goto('/labs/lab-normalization');
+  await page.goto('/labs/lab-normalization', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Analyze & decompose' }).click();
   await expect(page.locator('.lab-output').last()).toContainText('1 partial');
-  await page.goto('/labs/lab-index-bench');
+  await page.goto('/labs/lab-index-bench', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Run indexed vs non-indexed A/B' }).click();
   await expect(page.getByText('Without secondary index', { exact: true })).toBeVisible({ timeout: 120_000 });
   await expect(page.getByText('With category index', { exact: true })).toBeVisible();
-  await page.goto('/labs/lab-locking-deadlock');
+  await page.goto('/labs/lab-locking-deadlock', { waitUntil: 'networkidle' });
   for (let step = 0; step < 3; step += 1) await page.getByRole('button', { name: /Next operation/ }).click();
   await expect(page.getByText('DEADLOCK', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Abort victim & retry' }).click();
@@ -132,7 +132,7 @@ test('authored guide practice links select the guide-specific question', async (
 });
 
 test('practice center checks MCQs and stores local attempts', async ({ page }) => {
-  await page.goto('/practice?question=q-exam-m02-er-junction');
+  await page.goto('/practice?question=q-exam-m02-er-junction', { waitUntil: 'networkidle' });
   await page.locator('.lesson-quiz-option').nth(1).click();
   await page.getByRole('button', { name: 'Check answer' }).click();
   await expect(page.locator('.solution-panel .lab-verdict')).toContainText('CORRECT');
@@ -142,7 +142,7 @@ test('practice center checks MCQs and stores local attempts', async ({ page }) =
 
 test('mobile layout keeps navigation visible and reading content first', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.getByRole('button', { name: 'Search DBMS Universe' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Toggle serif reading' })).toBeVisible();
   const navigation = await page.locator('.site-nav').evaluate((nav) => ({
@@ -161,7 +161,7 @@ test('mobile layout keeps navigation visible and reading content first', async (
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
-  await page.goto('/learn/m03/m03-l01');
+  await page.goto('/learn/m03/m03-l01', { waitUntil: 'networkidle' });
   const positions = await page.evaluate(() => ({
     content: document.querySelector('.lesson-content')?.getBoundingClientRect().top ?? Infinity,
     sidebar: document.querySelector('.lesson-sidebar')?.getBoundingClientRect().top ?? -Infinity,

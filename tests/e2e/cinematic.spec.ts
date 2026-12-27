@@ -8,7 +8,7 @@ async function hydratePlate(page: import('@playwright/test').Page, id: string) {
 }
 
 test('cinematic story supports static and manual step controls', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'networkidle' });
   const plate = await hydratePlate(page, 'architecture');
   await expect(plate.locator('[data-cinematic-step]')).toHaveCount(3);
   await plate.getByRole('button', { name: 'Show static view' }).click();
@@ -21,7 +21,7 @@ test('cinematic story supports static and manual step controls', async ({ page }
 
 test('mobile cinematic diagrams stay readable without page overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'networkidle' });
   const plate = await hydratePlate(page, 'architecture');
   await expect(plate.locator('[data-mobile-diagram="architecture"]')).toBeVisible();
   await expect(plate.locator('.cinematic-svg--desktop')).toBeHidden();
@@ -30,7 +30,7 @@ test('mobile cinematic diagrams stay readable without page overflow', async ({ p
 
 test('reduced motion uses the complete static presentation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'networkidle' });
   const plate = page.locator('[data-cinematic-plate="architecture"]');
   await plate.scrollIntoViewIfNeeded();
   await expect(plate).toHaveAttribute('data-static', 'true');
@@ -39,7 +39,7 @@ test('reduced motion uses the complete static presentation', async ({ page }) =>
 });
 
 test('a relevant lesson includes its chapter without replacing the guide', async ({ page }) => {
-  await page.goto('/learn/m09/m09-l02');
+  await page.goto('/learn/m09/m09-l02', { waitUntil: 'networkidle' });
   const plate = page.locator('.lesson-chapter-scene [data-cinematic-plate="indexing"]');
   await plate.scrollIntoViewIfNeeded();
   await expect(plate).toHaveAttribute('data-static', 'false');
