@@ -3,6 +3,7 @@ import { datasets, getDataset } from '../data/datasets';
 import { createSqlEngineClient, type SqlEngineClient, type SqlEngineId, type SqlResult, type SqlTable, type SqlWorkerResponse } from '../lib/sqlEngine';
 import type { SqlSessionOptions } from '../lib/sqlWorker';
 import { datasetScaleLabels, scaleDatasetSeed, type DatasetScale } from '../lib/datasetScale';
+import { clearRecentQueries, readRecentQueries, recordRecentQuery } from '../lib/recentQueries';
 import ReadablePlan from './ReadablePlan';
 
 const initialDataset = datasets[0];
@@ -133,6 +134,7 @@ export default function SqlPlayground() {
     const requestedScale = new URLSearchParams(window.location.search).get('scale') as DatasetScale | null;
     if (requestedScale && ['teaching', '1k', '10k'].includes(requestedScale)) setScale(requestedScale);
     setPersistent(localStorage.getItem('dbms-sql-persistent') === 'true');
+    setHistory(readRecentQueries());
   }, []);
 
   useEffect(() => {
@@ -174,7 +176,7 @@ export default function SqlPlayground() {
       setSchema(response.schema ?? []);
       if (response.persistence?.error) setPersistenceMessage(`${storageLabels[engine]} save failed: ${response.persistence.error} The query result is still available in memory.`);
       else if (response.persistence?.mode === 'opfs' || response.persistence?.mode === 'idb') setPersistenceMessage(`${engineShortLabels[engine]} changes saved to ${storageLabels[engine]}.`);
-      setHistory((previous) => [sql, ...previous.filter((item) => item !== sql)].slice(0, 8));
+      setHistory(recordRecentQuery(sql));
       const rowCount = nextResults.reduce((total, result) => total + result.values.length, 0);
       setMessage(nextResults.length > 0
         ? `${rowCount} row${rowCount === 1 ? '' : 's'} returned in ${elapsed} ms.`
@@ -223,7 +225,7 @@ export default function SqlPlayground() {
 
   const reset = () => {
     queryOverrideRef.current = null;
-    setHistory([]);
+    setHistory(clearRecentQueries());
     setNotice('');
     void loadDataset(slug, engine, scale, persistent, true);
   };
@@ -391,7 +393,7 @@ export default function SqlPlayground() {
 
       <div className="grid grid-2">
         <div className="card card-pad"><span className="eyebrow">About this dataset</span><h3 style={{ marginTop: 10 }}>{dataset.name}</h3><p className="muted">{dataset.description}</p><div className="track-list"><span className="badge badge-accent">{datasetScaleLabels[scale]}</span>{dataset.tables.map((table) => <span className="badge" key={table}>{table}</span>)}</div></div>
-        <div className="card card-pad"><div className="row-between"><span className="eyebrow">Query history</span><span className="faint">This session</span></div>{history.length === 0 ? <p className="muted" style={{ marginTop: 12 }}>Your recent queries will appear here.</p> : <div className="query-history">{history.map((item, index) => <button type="button" key={`${index}-${item}`} onClick={() => setSql(item)}><code>{item.split('\n')[0]}</code><span>↗</span></button>)}</div>}</div>
+        <div className="card card-pad"><div className="row-between"><span className="eyebrow">Query history</span><span className="faint">Saved in this browser</span></div>{history.length === 0 ? <p className="muted" style={{ marginTop: 12 }}>Your recent queries will appear here.</p> : <div className="query-history">{history.map((item, index) => <button type="button" key={`${index}-${item}`} onClick={() => setSql(item)}><code>{item.split('\n')[0]}</code><span>↗</span></button>)}</div>}</div>
       </div>
       <p className="faint" style={{ fontSize: 12 }}>Engines run locally in dedicated browser workers and never send queries to a server. SQLite and DuckDB optionally persist to OPFS; PGlite optionally persists to IndexedDB. Each dataset and scale has an isolated saved session, and Reset clears only that session. Separate open tabs can overwrite one another’s last saved image; use one writer per session. Large results are paged to keep the browser responsive.</p>
     </div>
