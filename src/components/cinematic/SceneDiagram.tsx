@@ -5,6 +5,7 @@ interface DiagramProps {
   scene: CinematicSceneDefinition;
   activeStep: number;
   staticMode: boolean;
+  progress?: number;
 }
 
 interface NodeProps {
@@ -226,13 +227,13 @@ function MobileSceneDiagram({ scene, activeStep, staticMode }: DiagramProps) {
   );
 }
 
-export default function SceneDiagram({ scene, activeStep, staticMode }: DiagramProps) {
+export default function SceneDiagram({ scene, activeStep, staticMode, progress = 0 }: DiagramProps) {
   const id = useId().replace(/:/g, '');
   const titleId = `scene-${id}-title`;
   const descriptionId = `scene-${id}-description`;
   const highlight = staticMode ? -1 : activeStep;
   return (
-    <>
+    <div className="cinematic-diagram" style={{ '--cinematic-progress': progress } as React.CSSProperties} data-cinematic-progress={progress.toFixed(3)}>
       <svg className="cinematic-svg cinematic-svg--desktop" viewBox="0 0 640 340" role="img" aria-labelledby={`${titleId} ${descriptionId}`}>
         <title id={titleId}>{scene.diagramTitle}</title>
         <desc id={descriptionId}>{scene.diagramDescription}</desc>
@@ -245,6 +246,6 @@ export default function SceneDiagram({ scene, activeStep, staticMode }: DiagramP
         {scene.kind === 'distributed' && <DistributedScene activeStep={highlight} />}
       </svg>
       <MobileSceneDiagram scene={scene} activeStep={activeStep} staticMode={staticMode} />
-    </>
+    </div>
   );
 }

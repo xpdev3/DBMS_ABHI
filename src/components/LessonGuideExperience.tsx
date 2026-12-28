@@ -5,6 +5,8 @@ import { guideSources } from '../data/guideSources';
 import SaveSelectionButton from './SaveSelectionButton';
 import { Button } from './ui/button';
 import { chapterStories } from '../data/chapterStories';
+import { getLessonDerivation } from '../data/lessonDerivations';
+import LessonMathPanel from './LessonMathPanel';
 
 interface Props {
   guide: LessonGuide;
@@ -69,6 +71,9 @@ export default function LessonGuideExperience({ guide, lessonId, moduleId }: Pro
   ];
   const labels = storyLabels[guide.archetype];
   const story = [guide.hook, guide.analogy.title, guide.question, guide.realWorld];
+  // Preserve an authored mathematical foundation when present; otherwise use
+  // the lesson's concrete derivation without mutating the authored guide.
+  const math = guide.math ?? getLessonDerivation(lessonId);
 
   return (
     <div className={`guide-experience guide-archetype-${guide.archetype}`}>
@@ -103,14 +108,7 @@ export default function LessonGuideExperience({ guide, lessonId, moduleId }: Pro
         </ol>
       </section>
 
-      {guide.math && (
-        <section className="guide-math" aria-label={guide.math.title}>
-          <span className="eyebrow">Mathematical foundation</span>
-          <h2>{guide.math.title}</h2>
-          <code tabIndex={0}>{guide.math.expression}</code>
-          <ol>{guide.math.steps.map((step, index) => <li key={index}>{step}</li>)}</ol>
-        </section>
-      )}
+      {math && <LessonMathPanel math={math} />}
 
       {guide.comparison && (
         <section className="guide-comparison" aria-label={`${guide.comparison.leftTitle} compared with ${guide.comparison.rightTitle}`}>

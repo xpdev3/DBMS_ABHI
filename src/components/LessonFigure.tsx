@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { LessonGuide, LessonArchetype } from '../data/lessonTypes';
+import { getLessonDerivation } from '../data/lessonDerivations';
 
 const labels: Record<LessonArchetype, [string, string, string]> = {
   incident: ['Independent copies', 'Conflicting state', 'Coordinated recovery'],
@@ -13,9 +14,10 @@ const labels: Record<LessonArchetype, [string, string, string]> = {
 /** A numbered, responsive visual intuition figure; the cinematic scenes are separate. */
 export default function LessonFigure({ guide, lessonId }: { guide: LessonGuide; lessonId: string }) {
   const id = useId().replace(/:/g, '');
+  const math = guide.math ?? getLessonDerivation(lessonId);
   const steps = labels[guide.archetype].map((label, index) => {
     if (guide.archetype === 'comparison' && guide.comparison && index < 2) return guide.comparison[index === 0 ? 'leftTitle' : 'rightTitle'];
-    if (guide.archetype === 'proof' && index === 2 && guide.math) return guide.math.title;
+    if (guide.archetype === 'proof' && index === 2 && math) return math.title;
     return label;
   });
   const titleId = `figure-${id}-title`;
@@ -42,7 +44,7 @@ export default function LessonFigure({ guide, lessonId }: { guide: LessonGuide; 
       <figcaption id={descriptionId}>
         <span id={titleId} className="sr-only">Numbered visual explanation for {lessonId}</span>
         <p>{guide.analogy.text}</p>
-        {guide.math && <code tabIndex={0}>{guide.math.expression}</code>}
+        {math && <code tabIndex={0}>{math.expression}</code>}
       </figcaption>
     </figure>
   );

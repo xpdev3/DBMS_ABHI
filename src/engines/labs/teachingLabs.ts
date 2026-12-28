@@ -81,39 +81,67 @@ export function estimateStorage({ blockSize, recordSize, records, bufferFrames, 
 export interface QuorumInput { n: number; r: number; w: number; synchronous: boolean; }
 
 export function analyzeQuorum({ n, r, w, synchronous }: QuorumInput) {
-  const overlap = r + w > n;
+  const valid = [n, r, w].every((value) => Number.isInteger(value) && value > 0) && r <= n && w <= n;
+  const overlap = valid && r + w > n;
+  // Synchronous propagation alone is not enough: a read must also intersect
+  // the write quorum and be routed through that quorum in this teaching model.
+  const readYourWrites = valid && synchronous && overlap;
   return {
+    valid,
     overlap,
-    readYourWrites: synchronous,
-    note: synchronous
-      ? 'Synchronous propagation is assumed in this teaching model.'
-      : overlap
-        ? 'Quorum overlap creates a possible read/write intersection, but version checks and read routing are still required; overlap alone is not a read-your-writes guarantee.'
-        : 'Without overlap, a read can miss a concurrent write.',
+    readYourWrites,
+    note: !valid
+      ? 'Choose positive integer N, R, and W values with R and W no greater than N.'
+      : readYourWrites
+        ? 'With synchronous propagation, quorum overlap, and quorum-routed reads, the read intersects the write quorum in this model.'
+        : synchronous
+          ? 'Synchronous propagation alone does not guarantee read-your-writes: R + W must exceed N and reads must use the quorum.'
+          : overlap
+            ? 'Quorum overlap creates a possible read/write intersection, but asynchronous propagation and read routing still require version checks.'
+            : 'Without overlap, a read can miss a concurrent write.',
   };
 }
 
+function greatestCommonDivisor(a: number, b: number): number {
+  let left = a;
+  let right = b;
+  while (right) [left, right] = [right, left % right];
+  return left;
+}
+
 export function estimateResharding(oldNodes: number, newNodes: number) {
-  const previous = Math.max(1, oldNodes);
-  const next = Math.max(previous + 1, newNodes);
+  const previous = Math.max(1, Math.floor(oldNodes));
+  // The laboratory is an expansion model. Clamp accidental lower input rather
+  // than silently calculating a shrink with expansion formulas.
+  const next = Math.max(previous + 1, Math.floor(newNodes));
+  const divisor = greatestCommonDivisor(previous, next);
+  const cycle = (previous / divisor) * next;
+  const moduloMoved = Number.isFinite(cycle) && cycle > 0
+    ? (1 - previous / cycle) * 100
+    : 100;
+  const consistentMoved = ((next - previous) / next) * 100;
   return {
-    moduloMovedPercent: Math.round((previous / next) * 1000) / 10,
-    consistentMovedPercent: Math.round((1 / next) * 1000) / 10,
-    note: 'Uniform-key estimates for adding one node; real key distribution and virtual nodes change the result.',
+    moduloMovedPercent: Math.round(moduloMoved * 10) / 10,
+    consistentMovedPercent: Math.round(consistentMoved * 10) / 10,
+    note: 'Naive modulo movement is measured over one full least-common-multiple integer-key cycle. Consistent hashing uses a uniform virtual-node estimate; real key distribution and ring placement change both results.',
   };
 }
 
 export function analyzePartition(nodeCount: number, isolatedNodes: number) {
   const nodes = Math.max(1, Math.floor(nodeCount));
-  const isolated = Math.min(nodes - 1, Math.max(1, Math.floor(isolatedNodes)));
+  const isolated = Math.min(nodes, Math.max(0, Math.floor(isolatedNodes)));
   const majority = Math.floor(nodes / 2) + 1;
   const largestGroup = Math.max(isolated, nodes - isolated);
   return {
     majority,
     isolated,
     largestGroup,
-    canElect: largestGroup >= majority,
-    note: 'A Raft-style majority is required in the larger partition; the minority cannot make progress.',
+    canElect: isolated < nodes && largestGroup >= majority,
+    note: isolated === 0
+      ? 'No nodes are isolated, so every node can participate in a Raft-style majority.'
+      : isolated === nodes
+        ? 'Every node is isolated from the others, so no connected majority is available.'
+        : 'A Raft-style majority is required in one connected partition; the minority cannot make progress.',
   };
 }
 

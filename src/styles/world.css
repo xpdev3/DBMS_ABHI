@@ -1,0 +1,248 @@
+/* One visual world for every route. The cinematic stage can remain dark while
+   reading surfaces follow the selected Dark, Light, or Sepia reading mode. */
+:root, :root[data-theme='dark'] {
+  color-scheme: dark;
+  --header-height: 57px;
+  --background: #0b0d12;
+  --foreground: #f3f0e8;
+  --text-muted: #b0b3bc;
+  --card: #14171e;
+  --card-foreground: #f3f0e8;
+  --popover: #191c24;
+  --popover-foreground: #f3f0e8;
+  --primary: #e7bd64;
+  --primary-foreground: #17120a;
+  --secondary: #1b1f28;
+  --secondary-foreground: #ece8df;
+  --muted: #171b23;
+  --muted-foreground: #b0b3bc;
+  --accent: #302817;
+  --accent-foreground: #f7e6c4;
+  --destructive: #f49aab;
+  --destructive-foreground: #2b1117;
+  --border: #303139;
+  --input: #484851;
+  --ring: #e7bd64;
+  --sidebar: #10131a;
+  --sidebar-foreground: #ece8df;
+  --sidebar-primary: #e7bd64;
+  --sidebar-primary-foreground: #17120a;
+  --sidebar-accent: #242319;
+  --sidebar-accent-foreground: #f7e6c4;
+  --sidebar-border: #303139;
+  --code: #090b10;
+  --code-foreground: #eee8dc;
+  --code-highlight: #22232a;
+  --canvas: var(--background);
+  --surface: var(--card);
+  --surface-soft: var(--secondary);
+  --surface-raised: #191c24;
+  --ink: var(--foreground);
+  --faint: #969aa5;
+  --line: var(--border);
+  --line-strong: var(--input);
+  --accent-strong: #f7e6c4;
+  --accent-soft: var(--accent);
+  --accent-ink: var(--primary-foreground);
+  --green: #83d9b2;
+  --green-soft: #17352b;
+  --amber: #f0c36d;
+  --amber-soft: #382d19;
+  --red: #f49aab;
+  --red-soft: #382028;
+  --shadow: 0 20px 60px rgba(0, 0, 0, .28);
+  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  --font-display: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --background: #f4f1ea;
+  --foreground: #20232a;
+  --text-muted: #50545d;
+  --card: #fffdf8;
+  --card-foreground: #20232a;
+  --popover: #fffdf8;
+  --popover-foreground: #20232a;
+  --primary: #86550f;
+  --primary-foreground: #fffdf8;
+  --secondary: #eae5dc;
+  --secondary-foreground: #34363d;
+  --muted: #e8e3da;
+  --muted-foreground: var(--text-muted);
+  --accent: #f0e2c7;
+  --accent-foreground: #67400d;
+  --destructive: #a43b50;
+  --destructive-foreground: #fffdf8;
+  --border: #d8d1c5;
+  --input: #b9b0a2;
+  --ring: #86550f;
+  --sidebar: #ebe5db;
+  --sidebar-foreground: #34363d;
+  --sidebar-primary: #86550f;
+  --sidebar-primary-foreground: #fffdf8;
+  --sidebar-accent: #e2d6c2;
+  --sidebar-accent-foreground: #67400d;
+  --sidebar-border: #d8d1c5;
+  --code: #20232a;
+  --code-foreground: #f3eee5;
+  --code-highlight: #363942;
+  --surface-raised: #fffdf8;
+  --ink: var(--foreground);
+  --faint: var(--text-muted);
+  --accent-strong: #67400d;
+  --accent-soft: var(--accent);
+  --accent-ink: var(--primary-foreground);
+  --green: #24734f;
+  --green-soft: #dfeee4;
+  --amber: #85550d;
+  --amber-soft: #f3e5c8;
+  --red: #a43b50;
+  --red-soft: #f4e1e5;
+  --shadow: 0 18px 50px rgba(60, 50, 35, .08);
+}
+
+:root[data-theme='sepia'] {
+  color-scheme: light;
+  --background: #eee4d3;
+  --foreground: #35271d;
+  --text-muted: #5f4c3b;
+  --card: #f8efe2;
+  --card-foreground: #35271d;
+  --popover: #f8efe2;
+  --popover-foreground: #35271d;
+  --primary: #7b4525;
+  --primary-foreground: #fff8ec;
+  --secondary: #e5d7c3;
+  --secondary-foreground: #49382a;
+  --muted: #e2d4c0;
+  --muted-foreground: var(--text-muted);
+  --accent: #ead5b9;
+  --accent-foreground: #643719;
+  --destructive: #9e3e4d;
+  --destructive-foreground: #fff8ec;
+  --border: #d4c2aa;
+  --input: #b39b7e;
+  --ring: #7b4525;
+  --sidebar: #e5d7c3;
+  --sidebar-foreground: #49382a;
+  --sidebar-primary: #7b4525;
+  --sidebar-primary-foreground: #fff8ec;
+  --sidebar-accent: #dbc5a7;
+  --sidebar-accent-foreground: #643719;
+  --sidebar-border: #d4c2aa;
+  --code: #2c221b;
+  --code-foreground: #f5e9d8;
+  --code-highlight: #44352a;
+  --surface-raised: #f8efe2;
+  --ink: var(--foreground);
+  --faint: var(--text-muted);
+  --accent-strong: #643719;
+  --accent-soft: var(--accent);
+  --accent-ink: var(--primary-foreground);
+  --green: #39704f;
+  --green-soft: #dce8d9;
+  --amber: #85550d;
+  --amber-soft: #edddbd;
+  --red: #9e3e4d;
+  --red-soft: #efd8d8;
+  --shadow: 0 18px 50px rgba(77, 54, 30, .12);
+}
+
+html { scroll-padding-top: calc(var(--header-height) + 16px); }
+body { background: var(--background); color: var(--foreground); transition: background-color 220ms ease, color 220ms ease; }
+h1, h2, h3, h4 { font-family: var(--font-display); }
+h1, h2 { letter-spacing: -.055em; }
+::selection { background: var(--accent); color: var(--accent-foreground); }
+
+/* The header is 57px including its hairline. Its colors are driven by the
+   surface beneath it, not by whichever theme happens to be selected. */
+.site-header {
+  height: var(--header-height);
+  border-bottom: 1px solid var(--header-border, var(--border));
+  background: var(--header-bg, color-mix(in srgb, var(--background) 82%, transparent));
+  color: var(--header-fg, var(--foreground));
+  backdrop-filter: blur(22px) saturate(130%);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.site-header[data-header-surface='dark'] {
+  --header-bg: rgba(11, 13, 18, .76);
+  --header-fg: #f3f0e8;
+  --header-muted: #b0b3bc;
+  --header-border: rgba(231, 189, 100, .22);
+  --header-control: rgba(20, 23, 30, .72);
+  --header-active: rgba(231, 189, 100, .16);
+}
+.site-header[data-header-surface='light'] {
+  --header-bg: color-mix(in srgb, var(--background) 82%, transparent);
+  --header-fg: var(--foreground);
+  --header-muted: var(--text-muted);
+  --header-border: color-mix(in srgb, var(--foreground) 16%, transparent);
+  --header-control: color-mix(in srgb, var(--card) 72%, transparent);
+  --header-active: var(--accent);
+}
+.header-inner { height: calc(var(--header-height) - 1px); min-height: calc(var(--header-height) - 1px); }
+.site-header .brand, .site-header .nav-link { color: var(--header-fg); }
+.site-header .brand-mark { background: var(--header-fg); color: var(--header-bg); }
+.site-header .nav-link:hover, .site-header .nav-link[aria-current='page'] { background: var(--header-active); color: var(--header-fg); }
+.site-header .theme-toggle, .site-header .reading-toggle, .site-header .search-trigger, .site-header .menu-toggle {
+  border-color: var(--header-border);
+  background: var(--header-control);
+  color: var(--header-muted);
+}
+.site-header .theme-toggle:hover, .site-header .reading-toggle:hover, .site-header .search-trigger:hover, .site-header .menu-toggle:hover { border-color: var(--header-fg); color: var(--header-fg); }
+.site-header .reading-toggle[aria-pressed='true'], .site-header .reading-toggle.is-active { background: var(--header-active); color: var(--header-fg); box-shadow: inset 0 0 0 1px var(--header-border); }
+.site-header .search-trigger kbd { border-color: var(--header-border); color: var(--header-muted); }
+
+.site-footer { border-top-color: var(--border); background: var(--card); color: var(--text-muted); }
+.site-footer .brand { color: var(--foreground); }
+.site-footer a:hover { color: var(--primary); }
+.card, .module-card, .lab-card, .question-detail, .note-card, .glossary-card, .reference-item, .toolkit-card, .lesson-visual, .lesson-example, .lesson-quiz, .guide-math, .guide-comparison, .guide-solved { border-color: var(--border); background: var(--card); color: var(--card-foreground); }
+.input, .select, .textarea { border-color: var(--input); background: var(--card); color: var(--foreground); }
+.prose pre, .lab-output, .schema-result, .plan-json, .reference-sql { background: var(--code); color: var(--code-foreground); }
+.chapter-cover-art { background: var(--code); color: var(--code-foreground); }
+.chapter-cover-art::before { background: radial-gradient(circle at 75% 20%, color-mix(in srgb, var(--primary) 42%, transparent), transparent 46%), linear-gradient(135deg, transparent 45%, color-mix(in srgb, var(--primary) 16%, transparent)); }
+.cover-glyph { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, transparent); box-shadow: 0 0 0 18px color-mix(in srgb, var(--primary) 4%, transparent), 0 0 0 36px color-mix(in srgb, var(--primary) 2%, transparent); }
+.cover-glyph::before, .cover-glyph::after { border-color: var(--primary); }
+.cover-glyph::after { background: var(--primary); box-shadow: 0 0 32px color-mix(in srgb, var(--primary) 45%, transparent); }
+.cover-number, .cover-label { color: var(--code-foreground); }
+
+/* Reading mode remains a reading preference, not a second visual identity. */
+html[data-reading-font='serif'] .lesson-content,
+html[data-reading-font='serif'] .guide-experience,
+html[data-reading-font='serif'] .prose { font-family: Georgia, 'Times New Roman', serif; }
+html[data-reading-font='serif'] .lesson-content h1,
+html[data-reading-font='serif'] .lesson-content h2,
+html[data-reading-font='serif'] .lesson-content h3 { font-family: var(--font-sans); }
+
+@media (max-width: 1100px) {
+  .header-inner { height: calc(var(--header-height) - 1px); min-height: calc(var(--header-height) - 1px); }
+}
+@media (max-width: 760px) {
+  .header-inner { height: calc(var(--header-height) - 1px); min-height: calc(var(--header-height) - 1px); }
+  .site-header .theme-toggle, .site-header .reading-toggle, .site-header .search-trigger, .site-header .menu-toggle { min-height: 40px; }
+}
+@media (min-width: 381px) and (max-width: 480px) {
+  .brand strong { display: inline; }
+  .brand { font-size: .78rem; }
+}
+@media (max-width: 380px) {
+  .brand strong { display: none; }
+}
+@media (min-width: 801px) {
+  /* Keep the question bank and its detail in the same working viewport. The
+     bank scrolls internally instead of leaving a blank column below a short
+     detail card when the full 131-question list is expanded. */
+  .question-list {
+    position: sticky;
+    top: calc(var(--header-height) + 20px);
+    max-height: min(72vh, 720px);
+    overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body, .site-header { transition: none; }
+}

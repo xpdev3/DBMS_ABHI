@@ -9,13 +9,16 @@ import LessonQuiz from '../../../components/LessonQuiz';
 import LessonGuideExperience from '../../../components/LessonGuideExperience';
 import LessonFigure from '../../../components/LessonFigure';
 import LessonStudyAid from '../../../components/LessonStudyAid';
+import LessonMathPanel from '../../../components/LessonMathPanel';
+import LessonGlossary from '../../../components/LessonGlossary';
 import CinematicPlate from '../../../components/cinematic/CinematicPlate';
-import { getChapterScene } from '../../../components/cinematic/scenes';
+import { getChapterScene, isGeneratedLessonScene } from '../../../components/cinematic/scenes';
 import { allLessons, getModule, trackLabels, type Lesson, type Module } from '../../../data/curriculum';
 import { getLessonContent } from '../../../data/lessonContent';
 import { lessonGuides } from '../../../data/guides';
 import { labs } from '../../../data/labs';
 import { questions } from '../../../data/questions';
+import { getLessonDerivation } from '../../../data/lessonDerivations';
 
 export function getStaticPaths() {
   return allLessons.map((lesson) => ({
@@ -39,6 +42,7 @@ const isSqlModule = ['m03', 'm04', 'm05', 'm06', 'm10'].includes(module.id);
 const isInteractiveLesson = content.provenance === 'INTERACTIVE LESSON' || Boolean(content.guide);
 const chapterScene = getChapterScene(lesson.id);
 const presentationGuide = content.guide ?? lessonGuides[lesson.id]!;
+const derivation = presentationGuide.math ?? getLessonDerivation(lesson.id);
 const practiceQuestion = content.guide
   ? questions.find((question) => question.id === `q-guide-${lesson.id}`)
     ?? questions.find((question) => question.module === module.id && question.lessonId === lesson.id)
@@ -65,10 +69,12 @@ const practiceQuestion = content.guide
           </div>
         </header>
 
-        {chapterScene && <div class="lesson-chapter-scene"><CinematicPlate scene={chapterScene} compact client:visible /></div>}
+        {chapterScene && <div class="lesson-chapter-scene"><CinematicPlate scene={chapterScene} compact staticOnly={isGeneratedLessonScene(chapterScene)} client:visible /></div>}
 
         <LessonFigure guide={presentationGuide} lessonId={lesson.id} />
         <LessonStudyAid lessonId={lesson.id} />
+
+        {!content.guide && derivation && <LessonMathPanel math={derivation} />}
 
         {content.guide ? <LessonGuideExperience guide={content.guide} lessonId={lesson.id} moduleId={module.id} client:load /> : <>
           {content.visual && <LessonVisual visual={content.visual} />}
@@ -103,8 +109,16 @@ const practiceQuestion = content.guide
           </div>
         )}
         <nav class="lesson-pager" aria-label="Lesson navigation">
-          {previous && <a href={`/learn/${previous.module}/${previous.id}`}><span class="faint">← Previous</span><strong>{previous.title}</strong></a>}
-          {next && <a class="next" href={`/learn/${next.module}/${next.id}`}><span class="faint">Next →</span><strong>{next.title}</strong></a>}
+          {previous ? (
+            <a href={`/learn/${previous.module}/${previous.id}`}><span class="faint">← Previous</span><strong>{previous.title}</strong></a>
+          ) : (
+            <a href={`/learn/${module.id}`}><span class="faint">← Chapter contents</span><strong>{module.title}</strong></a>
+          )}
+          {next ? (
+            <a class="next" href={`/learn/${next.module}/${next.id}`}><span class="faint">{next.module === module.id ? 'Next →' : 'Next chapter →'}</span><strong>{next.title}</strong></a>
+          ) : (
+            <a class="next" href="/learn"><span class="faint">Curriculum complete →</span><strong>Return to all chapters</strong></a>
+          )}
         </nav>
       </article>
 
@@ -112,6 +126,7 @@ const practiceQuestion = content.guide
 
       <aside class="lesson-toolkit">
         <div class="toolkit-card"><h3>Your progress</h3><p>Saved in this browser. No account required.</p><LessonProgress lessonId={lesson.id} client:load /><BookmarkButton lessonId={lesson.id} client:load /></div>
+        <LessonGlossary lessonId={lesson.id} moduleId={module.id} />
         {isSqlModule && <div class="toolkit-card"><h3>Try it live</h3><p>Run a query against a realistic dataset.</p><a class="button button-small button-primary" href="/playground">Open playground</a></div>}
         {relatedLab && <div class="toolkit-card"><h3>Related laboratory</h3><p>{relatedLab.title}</p><a class="button button-small button-secondary" href={`/labs/${relatedLab.id}`}>Open lab</a></div>}
         <div class="toolkit-card"><h3>Source notes</h3><p>Review the original blueprint and research catalog.</p><a class="button button-small button-secondary" href="/reference">Reference archive</a></div>

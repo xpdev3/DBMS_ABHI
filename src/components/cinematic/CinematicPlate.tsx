@@ -1,89 +1,39 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { homepageScenes, type CinematicSceneDefinition } from './scenes';
-import { renderScene } from './renderScene';
+import SceneDiagram from './SceneDiagram';
+import { registerScrollScene, scrollFractionForStep } from '../../lib/cinematicEngine';
 
 interface CinematicPlateProps {
   scene: CinematicSceneDefinition;
   compact?: boolean;
+  /** Lesson plates use the complete static view instead of a scroll sequence. */
+  staticOnly?: boolean;
 }
 
-const clamp = (value: number) => Math.max(0, Math.min(1, value));
-
-function SceneCanvas({ scene, progress, activeStep, isStatic }: {
-  scene: CinematicSceneDefinition;
+interface FrameState {
+  storyTime: number;
   progress: number;
   activeStep: number;
-  isStatic: boolean;
-}) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const latest = useRef({ progress, activeStep, isStatic });
-  latest.current = { progress, activeStep, isStatic };
-
-  const draw = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width < 1 || rect.height < 1) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, rect.width < 600 ? 1.25 : 1.5);
-    const pixelWidth = Math.round(rect.width * dpr);
-    const pixelHeight = Math.round(rect.height * dpr);
-    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-      canvas.width = pixelWidth;
-      canvas.height = pixelHeight;
-    }
-    const ctx = canvas.getContext('2d', { alpha: false });
-    if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const current = latest.current;
-    renderScene(ctx, scene, current.isStatic ? 1 : current.progress, current.isStatic ? scene.steps.length - 1 : current.activeStep, rect.width, rect.height);
-  }, [scene]);
-
-  useEffect(() => {
-    draw();
-    const observer = typeof ResizeObserver !== 'undefined' && canvasRef.current
-      ? new ResizeObserver(draw)
-      : null;
-    if (canvasRef.current) observer?.observe(canvasRef.current);
-    window.addEventListener('resize', draw);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener('resize', draw);
-    };
-  }, [draw]);
-
-  useEffect(() => draw(), [draw, progress, activeStep, isStatic]);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      className="cinematic-canvas"
-      data-mobile-diagram={scene.id}
-      role="img"
-      aria-label={scene.diagramDescription}
-    />
-  );
 }
 
-export default function CinematicPlate({ scene, compact = false }: CinematicPlateProps) {
-  const [activeStep, setActiveStep] = useState(0);
-  const [progress, setProgress] = useState(0);
+export default function CinematicPlate({ scene, compact = false, staticOnly = false }: CinematicPlateProps) {
+  const [frame, setFrame] = useState<FrameState>({ storyTime: 0, progress: 0, activeStep: 0 });
   const [enhanced, setEnhanced] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [staticMode, setStaticMode] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [headerOffset, setHeaderOffset] = useState(76);
-  const plateRef = useRef<HTMLElement>(null);
+  const [headerOffset, setHeaderOffset] = useState(57);
   const sequenceRef = useRef<HTMLDivElement>(null);
   const id = useId().replace(/:/g, '');
   const titleId = `cinematic-${id}-title`;
-  const isStatic = !enhanced || reducedMotion || staticMode;
-  const stickyOffset = headerOffset;
-  const stepSize = compact ? 48 : 65;
+  const isStatic = !enhanced || reducedMotion || staticMode || staticOnly;
+  const stepCount = scene.steps.length;
+  const activeStep = frame.activeStep;
 
   useEffect(() => {
     const updateOffset = () => {
       const header = document.querySelector<HTMLElement>('.site-header');
-      setHeaderOffset(header?.getBoundingClientRect().height ?? 76);
+      setHeaderOffset(header?.getBoundingClientRect().height ?? 57);
     };
     updateOffset();
     const header = document.querySelector<HTMLElement>('.site-header');
@@ -110,65 +60,46 @@ export default function CinematicPlate({ scene, compact = false }: CinematicPlat
 
   useEffect(() => {
     if (!enhanced || isStatic || !sequenceRef.current) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const sequence = sequenceRef.current;
-      if (!sequence) return;
-      const rect = sequence.getBoundingClientRect();
-      const stickyHeight = sequence.querySelector<HTMLElement>('.cinematic-sticky')?.clientHeight;
-      const viewportHeight = Math.max(1, stickyHeight || window.innerHeight - stickyOffset);
-      const distance = Math.max(1, rect.height - viewportHeight);
-      const nextProgress = clamp((stickyOffset - rect.top) / distance);
-      setProgress(nextProgress);
-      const nextStep = Math.min(scene.steps.length - 1, Math.floor(nextProgress * scene.steps.length));
-      setActiveStep((current) => current === nextStep ? current : nextStep);
-    };
-    const requestUpdate = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate);
-    return () => {
-      window.removeEventListener('scroll', requestUpdate);
-      window.removeEventListener('resize', requestUpdate);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, [enhanced, isStatic, scene.steps.length, stickyOffset]);
+    return registerScrollScene(sequenceRef.current, {
+      stepCount,
+      onUpdate: (next) => {
+        setFrame((current) => {
+          if (current.activeStep === next.activeStep && Math.abs(current.storyTime - next.storyTime) < 0.0005) return current;
+          return { storyTime: next.storyTime, progress: next.progress, activeStep: next.activeStep };
+        });
+      },
+    });
+  }, [enhanced, isStatic, stepCount]);
 
   const scrollToStep = useCallback((index: number) => {
     const sequence = sequenceRef.current;
     if (!sequence) return;
-    const rect = sequence.getBoundingClientRect();
-    const stickyHeight = sequence.querySelector<HTMLElement>('.cinematic-sticky')?.clientHeight;
-    const viewportHeight = Math.max(1, stickyHeight || window.innerHeight - stickyOffset);
-    const distance = Math.max(1, rect.height - viewportHeight);
-    const documentTop = rect.top + window.scrollY;
-    const target = documentTop - stickyOffset + (distance * index) / scene.steps.length;
+    const sticky = sequence.querySelector<HTMLElement>('[data-cinematic-sticky]');
+    const stageHeight = sticky?.clientHeight || Math.max(1, window.innerHeight - headerOffset);
+    const distance = Math.max(1, sequence.getBoundingClientRect().height - stageHeight);
+    const documentTop = sequence.getBoundingClientRect().top + window.scrollY;
+    const target = documentTop - headerOffset + distance * scrollFractionForStep(stepCount, index);
     window.scrollTo({ top: Math.max(0, target), behavior: reducedMotion ? 'auto' : 'smooth' });
-  }, [reducedMotion, scene.steps.length, stickyOffset]);
+  }, [headerOffset, reducedMotion, stepCount]);
+
+  useEffect(() => {
+    if (!enhanced || isStatic || !playing) return;
+    const timer = window.setTimeout(() => {
+      const next = (activeStep + 1) % stepCount;
+      scrollToStep(next);
+    }, 3200);
+    return () => window.clearTimeout(timer);
+  }, [activeStep, enhanced, isStatic, playing, scrollToStep, stepCount]);
 
   const chooseStep = (index: number) => {
     if (isStatic) return;
     setPlaying(false);
-    setActiveStep(index);
+    setFrame((current) => ({ ...current, activeStep: index, storyTime: index, progress: index / Math.max(1, stepCount - 1) }));
     scrollToStep(index);
   };
 
-  useEffect(() => {
-    if (!enhanced || isStatic || !playing) return;
-    const timer = window.setInterval(() => {
-      const current = Number(plateRef.current?.dataset.activeStep ?? '0');
-      const next = (current + 1) % scene.steps.length;
-      setActiveStep(next);
-      scrollToStep(next);
-    }, 3200);
-    return () => window.clearInterval(timer);
-  }, [enhanced, isStatic, playing, scene.steps.length, scrollToStep]);
-
   const togglePlayback = () => {
-    if (reducedMotion) return;
+    if (reducedMotion || staticOnly) return;
     if (staticMode) setStaticMode(false);
     setPlaying((current) => !current);
   };
@@ -179,22 +110,24 @@ export default function CinematicPlate({ scene, compact = false }: CinematicPlat
         type="button"
         className="button button-secondary button-small cinematic-control"
         onClick={togglePlayback}
-        disabled={!enhanced || reducedMotion}
+        disabled={!enhanced || reducedMotion || staticOnly}
         aria-pressed={playing && !isStatic}
+        aria-label={playing && !isStatic ? 'Pause sequence' : 'Play sequence'}
       >
-        {playing && !isStatic ? 'Pause sequence' : 'Play sequence'}
+        {playing && !isStatic ? 'Pause' : 'Play'}
       </button>
       <button
         type="button"
         className="button button-secondary button-small cinematic-control"
         onClick={() => { setStaticMode((current) => !current); setPlaying(false); }}
-        disabled={!enhanced || reducedMotion}
+        disabled={!enhanced || reducedMotion || staticOnly}
         aria-pressed={staticMode}
+        aria-label={staticMode ? 'Show animated view' : 'Show static view'}
       >
-        {staticMode ? 'Show animated view' : 'Show static view'}
+        {staticMode ? 'Animated' : 'Static'}
       </button>
       <span className="cinematic-progress" aria-live={playing ? 'polite' : 'off'}>
-        {isStatic ? 'Static view' : `Step ${activeStep + 1} of ${scene.steps.length}`}
+        {isStatic ? 'Static view' : `Step ${activeStep + 1} of ${stepCount}`}
       </span>
       {reducedMotion && <span className="cinematic-reduced-note">Reduced motion is on, so the complete static presentation is shown.</span>}
     </div>
@@ -202,11 +135,11 @@ export default function CinematicPlate({ scene, compact = false }: CinematicPlat
 
   return (
     <section
-      ref={plateRef}
-      className={`cinematic-plate${compact ? ' cinematic-plate--compact' : ''}`}
+      className={`cinematic-plate${compact ? ' cinematic-plate--compact' : ''}${staticOnly ? ' cinematic-plate--static-only' : ''}`}
       data-cinematic-plate={scene.id}
       data-static={isStatic ? 'true' : 'false'}
       data-active-step={activeStep}
+      data-layout={activeStep % 2 === 0 ? 'forward' : 'reverse'}
       aria-labelledby={titleId}
       onWheel={() => setPlaying(false)}
       onTouchStart={() => setPlaying(false)}
@@ -217,7 +150,6 @@ export default function CinematicPlate({ scene, compact = false }: CinematicPlat
           <h2 id={titleId}>{scene.title}</h2>
           <p>{scene.summary}</p>
         </div>
-        <span className="cinematic-chapter-number" aria-hidden="true">{scene.chapter.slice(0, 2)}</span>
       </header>
 
       {isStatic ? (
@@ -225,8 +157,7 @@ export default function CinematicPlate({ scene, compact = false }: CinematicPlat
           {controls}
           <div className="cinematic-static-grid">
             <div className="cinematic-visual">
-              <div className="cinematic-visual-topline"><span>ORIGINAL CANVAS SCENE</span><span>COMPLETE VIEW</span></div>
-              <SceneCanvas scene={scene} progress={1} activeStep={scene.steps.length - 1} isStatic />
+              <SceneDiagram scene={scene} activeStep={stepCount - 1} staticMode progress={1} />
               <p className="cinematic-visual-caption">{scene.diagramDescription}</p>
             </div>
             <ol className="cinematic-static-steps">
@@ -245,39 +176,41 @@ export default function CinematicPlate({ scene, compact = false }: CinematicPlat
           ref={sequenceRef}
           className="cinematic-sequence"
           style={{
-            height: `calc(var(--cinematic-stage-height) + ${scene.steps.length * stepSize}vh)`,
-            '--cinematic-step-size': `${stepSize}vh`,
-            '--cinematic-sticky-offset': `${stickyOffset}px`,
-            '--cinematic-stage-height': `calc(100svh - ${stickyOffset}px)`,
+            height: `calc(var(--cinematic-stage-height) + ${stepCount * 64}vh)`,
+            '--cinematic-step-size': '64vh',
+            '--cinematic-sticky-offset': 'var(--header-height)',
+            '--cinematic-stage-height': 'calc(100svh - var(--header-height))',
           } as React.CSSProperties}
         >
-          <div className="cinematic-sticky">
-            <SceneCanvas scene={scene} progress={progress} activeStep={activeStep} isStatic={false} />
-            <div className="cinematic-stage-shade" aria-hidden="true" />
-            <div className="cinematic-stage-topline">
-              <span>{scene.eyebrow}</span>
-              <span>ORIGINAL SCENE · CANVAS 2D</span>
+          <div className="cinematic-sticky" data-cinematic-sticky data-cinematic-surface="dark">
+            <div className="cinematic-stage-grid container">
+              <div className="cinematic-visual">
+                <SceneDiagram scene={scene} activeStep={activeStep} staticMode={false} progress={frame.progress} />
+              </div>
+              <div className="cinematic-active-copy">
+                <span className="cinematic-active-number" aria-hidden="true">{String(activeStep + 1).padStart(2, '0')}</span>
+                <div>
+                  <span className="eyebrow">{scene.eyebrow}</span>
+                  <h3>{scene.steps[activeStep].title}</h3>
+                  <p className="cinematic-active-detail">{scene.steps[activeStep].detail}</p>
+                  <a className="text-link cinematic-destination" href={scene.href}>{scene.linkLabel} <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
             </div>
-            <div className="cinematic-active-copy" key={scene.steps[activeStep].title}>
-              <span className="cinematic-active-number" aria-hidden="true">{String(activeStep + 1).padStart(2, '0')}</span>
-              <div><h3>{scene.steps[activeStep].title}</h3><p className="cinematic-active-detail">{scene.steps[activeStep].detail}</p><a className="text-link cinematic-destination" href={scene.href}>{scene.linkLabel} <span aria-hidden="true">→</span></a></div>
-            </div>
-            <div className="cinematic-stage-controls">
+            <div className="cinematic-stage-footer container">
               {controls}
-              <div className="cinematic-progress-track" aria-hidden="true"><span style={{ width: `${progress * 100}%` }} /></div>
+              <div className="cinematic-step-rail" aria-label={`${scene.title} steps`}>
+                {scene.steps.map((step, index) => (
+                  <span className={`cinematic-step-marker${activeStep === index ? ' is-active' : ''}`} data-cinematic-step={index} key={step.title}>
+                    <button type="button" onClick={() => chooseStep(index)} aria-pressed={activeStep === index} aria-label={`Step ${String(index + 1).padStart(2, '0')}: ${step.title}`}>
+                      <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div className="cinematic-progress-track" aria-hidden="true"><span style={{ width: `${frame.progress * 100}%` }} /></div>
             </div>
-            <span className="cinematic-scroll-hint" aria-hidden="true">SCROLL TO FOLLOW THE MECHANISM ↓</span>
           </div>
-          <ol className="cinematic-steps" aria-label={`${scene.title} steps`}>
-            {scene.steps.map((step, index) => (
-              <li key={step.title} className={`cinematic-step${activeStep === index ? ' is-active' : ''}`} data-cinematic-step={index}>
-                <button type="button" onClick={() => chooseStep(index)} aria-pressed={activeStep === index}>
-                  <span className="cinematic-step-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                  <span className="cinematic-step-copy"><strong>{step.title}</strong><span className="sr-only cinematic-step-detail">{step.detail}</span></span>
-                </button>
-              </li>
-            ))}
-          </ol>
         </div>
       )}
     </section>
@@ -292,10 +225,9 @@ export function CinematicAtlas({ scenes = homepageScenes }: CinematicAtlasProps)
   return (
     <section className="cinematic-atlas" aria-labelledby="cinematic-atlas-title">
       <div className="container cinematic-atlas-intro">
-        <span className="eyebrow">A scroll story for the curious</span>
+        <span className="eyebrow">A visual language for the curious</span>
         <h2 id="cinematic-atlas-title">Follow the idea, not just the syntax.</h2>
-        <p>Six original visual chapters turn core DBMS mechanisms into a reversible visual journey. Scroll to move through each scene, or choose the complete static reading view.</p>
-        <div className="cinematic-atlas-note"><span className="badge badge-accent">NO VIDEO OR WEBGL</span><span>Lightweight Canvas 2D · keyboard controls · reduced-motion ready</span></div>
+        <p>Reversible visual chapters turn core DBMS mechanisms into a connected journey. Choose a step, play the sequence, or read the complete static view.</p>
       </div>
       <div className="cinematic-atlas-list">
         {scenes.map((scene) => <CinematicPlate key={scene.id} scene={scene} />)}

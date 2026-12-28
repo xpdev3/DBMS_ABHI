@@ -9,13 +9,14 @@ DBMS Universe combines a connected curriculum atlas, authored lesson guides, a b
 - **14 curriculum modules** with all **79 lessons enumerated in the supplied blueprint** and authored guides. The blueprint's prose says 76; the discrepancy is documented rather than silently changing the source list. Seven Module 07 interactive pilot records retain precedence.
 - **14 illustrated chapter books**, numbered visual lesson figures, formal lenses, and read-only worked SQL examples for every lesson. Geist/Geist Mono and the adopted shadcn New York primitives are hosted locally.
 - **Interactive curriculum atlas** with search, track filters, prerequisite context, and lesson navigation.
-- **SQL playground** with SQLite WASM in a dedicated Web Worker and a five-second execution guard, plus PGlite PostgreSQL and DuckDB-Wasm choices. It includes eight versioned practice datasets, schema inspection, real execution plans, result grids, reset, and query history.
+- **SQL playground** with SQLite WASM, PGlite PostgreSQL, and DuckDB-Wasm in dedicated Web Workers with execution guards. It includes eight versioned practice datasets, schema inspection, real execution plans, result grids, reset, query history, and opt-in durable sessions: SQLite/DuckDB use OPFS and PGlite uses IndexedDB, with reload/restore and controlled Reset.
 - **20 interactive laboratory routes** combining deterministic FD, B+ tree, schedule, architecture, storage, concurrency, recovery, and distributed-systems teaching models with browser-native engine experiments.
 - **Practice center** with **131 questions**, guide-specific deep links, combined filters, MCQ feedback, solutions, misconception notes, and local attempt tracking.
 - **10 project workspaces** with locally saved milestone checklists.
 - **Learning dashboard, notes, glossary, and architecture explorer**.
 - **Original cinematic Canvas scenes** with manual playback, static alternatives, and reduced-motion support.
 - **Light, dark, and sepia themes**, responsive layouts, and keyboard-friendly controls.
+- **Installable offline PWA** with a build-versioned precache for lessons, labs, datasets, fonts, and WASM assets, plus offline navigation and refresh/install controls.
 
 The SQL engine and learning state are local to the browser. There is no required backend, account, or cloud sync in this foundation.
 
@@ -45,6 +46,8 @@ npm run build          # Static site build
 npm run test:unit      # Engine and property tests
 npm run test:sql-corpus # Execute seed files, starter queries, and linked question SQL
 npm run test:e2e       # Playwright interaction and Axe accessibility tests
+npm run test:offline   # Production service-worker, offline SQL, and OPFS tests
+npm run test:cross-browser # Chromium, Firefox, and WebKit (requires all runtimes)
 ```
 
 To install the browser used by the smoke tests:
@@ -53,7 +56,9 @@ To install the browser used by the smoke tests:
 npx playwright install chromium
 ```
 
-The SQL corpus executes all eight seed files and their starter queries, every SQLite-linked question reference query, and constraint checks for AtlasMart and RailGrid. Engine tests include randomized B+ tree invariants and schedule analysis examples. The browser suite covers guide/lab/practice interactions, responsive layouts, keyboard focus, and Axe WCAG checks.
+The SQL corpus executes all eight seed files and their starter queries, every SQLite-linked question reference query, and constraint checks for AtlasMart and RailGrid. Engine tests include randomized B+ tree invariants, schedule analysis, lock graphs, ARIES crash/resume cases, and distributed models. The browser suite covers guide/lab/practice interactions, responsive layouts, keyboard focus, and Axe WCAG checks. The offline suite runs against the production build with the network disabled.
+
+Durable SQL sessions are opt-in and dataset/scale-specific. SQLite and DuckDB persist to OPFS; PGlite persists to IndexedDB. Reset clears only the selected engine/dataset/scale session, and unavailable storage produces a visible in-memory fallback. Separate tabs can overwrite one another’s last saved image; Web Locks protect individual SQLite file operations where supported, but this is not a multi-writer database protocol. Firefox and WebKit runs require `npx playwright install firefox webkit`; they are not claimed as locally verified when those runtimes cannot be downloaded.
 
 ## Project structure
 

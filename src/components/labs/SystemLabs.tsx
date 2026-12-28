@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { analyzePartition, analyzeQuorum, estimateIndexCost, estimateResharding, estimateStorage, formatNumber, hashString } from '../../engines/labs/teachingLabs';
+import { analyzePartition, analyzeQuorum, estimateIndexCost, estimateResharding, estimateStorage, formatNumber } from '../../engines/labs/teachingLabs';
+import { measureConsistentResharding } from '../../engines/distributed/sharding';
+import { analyzeReplicationLag } from '../../engines/distributed/replication';
+import { simulateRaftElection } from '../../engines/distributed/consensus';
 import { LabField, LabNote, LabTable } from './shared';
 
 export function QueryPlanLab() {
@@ -73,16 +76,25 @@ export function ReplicationShardingLab() {
   const [oldNodes, setOldNodes] = useState(3);
   const [newNodes, setNewNodes] = useState(4);
   const [hotkey, setHotkey] = useState(false);
+  const [lagMs, setLagMs] = useState(250);
+  const [readFrom, setReadFrom] = useState<'leader' | 'replica'>('replica');
   const quorum = analyzeQuorum({ n, r, w, synchronous });
-  const resharding = estimateResharding(oldNodes, newNodes);
+  const replication = analyzeReplicationLag(lagMs, readFrom);
+  const previousNodes = Math.max(1, Math.floor(oldNodes));
+  const nextNodes = Math.max(previousNodes + 1, Math.floor(newNodes));
+  const resharding = estimateResharding(previousNodes, nextNodes);
   const shardKeys = ['alpha', 'beta', 'gamma', 'delta', 'epsilon'];
+  const movement = measureConsistentResharding(shardKeys, previousNodes, nextNodes);
   return <div className="lab-workspace additional-lab">
     <div className="lab-controls grid grid-3"><LabField label="Replicas N"><input className="input mono" type="number" min="1" value={n} onChange={(event) => setN(Number(event.target.value))} /></LabField><LabField label="Read quorum R"><input className="input mono" type="number" min="1" value={r} onChange={(event) => setR(Number(event.target.value))} /></LabField><LabField label="Write quorum W"><input className="input mono" type="number" min="1" value={w} onChange={(event) => setW(Number(event.target.value))} /></LabField></div>
     <label className="checkbox-label"><input type="checkbox" checked={synchronous} onChange={(event) => setSynchronous(event.target.checked)} /> Synchronous replication (teaching assumption)</label>
-    <div className="lab-verdict"><span className={`badge ${quorum.overlap ? 'badge-green' : 'badge-amber'}`}>{quorum.overlap ? 'QUORUM OVERLAP' : 'NO OVERLAP'}</span><p>{quorum.note} Read-your-writes guaranteed in this model: {quorum.readYourWrites ? 'yes, with synchronous propagation' : 'not from quorum overlap alone'}.</p></div>
-    <div className="lab-controls grid grid-2"><LabField label="Nodes before resize"><input className="input mono" type="number" min="1" value={oldNodes} onChange={(event) => setOldNodes(Number(event.target.value))} /></LabField><LabField label="Nodes after resize"><input className="input mono" type="number" min={oldNodes + 1} value={newNodes} onChange={(event) => setNewNodes(Number(event.target.value))} /></LabField></div>
-    <div className="lab-telemetry"><span><strong>{resharding.moduloMovedPercent}%</strong> naïve modulo movement</span><span><strong>{resharding.consistentMovedPercent}%</strong> consistent-hash estimate</span></div>
-    <div className="shard-ring">{Array.from({ length: Math.max(1, newNodes) }, (_, index) => <span key={index}>node {index + 1}</span>)}<div>{shardKeys.map((key) => <code className="key-chip" key={key}>{key} → shard {hashString(key) % Math.max(1, newNodes)}</code>)}</div></div>
+    <div className="lab-verdict"><span className={`badge ${quorum.overlap ? 'badge-green' : 'badge-amber'}`}>{quorum.overlap ? 'QUORUM OVERLAP' : 'NO OVERLAP'}</span><p>{quorum.note} Read-your-writes guaranteed in this model: {quorum.readYourWrites ? 'yes, with synchronous propagation, overlap, and quorum-routed reads' : 'not from this configuration alone'}.</p></div>
+    <div className="lab-controls grid grid-3"><LabField label="Replication lag (ms)"><input className="input mono" type="number" min="0" value={lagMs} onChange={(event) => setLagMs(Number(event.target.value))} /></LabField><LabField label="Read route"><select className="select" value={readFrom} onChange={(event) => setReadFrom(event.target.value as 'leader' | 'replica')}><option value="leader">Leader</option><option value="replica">Replica</option></select></LabField><div className="lab-output"><span className="field-label">Freshness</span><span className={`badge ${replication.staleReadPossible ? 'badge-amber' : 'badge-green'}`}>{replication.staleReadPossible ? 'STALE READ POSSIBLE' : 'CURRENT IN MODEL'}</span></div></div>
+    <p className="muted">{replication.note}</p>
+    <div className="lab-controls grid grid-2"><LabField label="Nodes before resize"><input className="input mono" type="number" min="1" value={oldNodes} onChange={(event) => setOldNodes(Number(event.target.value))} /></LabField><LabField label="Nodes after resize"><input className="input mono" type="number" min={previousNodes + 1} value={newNodes} onChange={(event) => setNewNodes(Number(event.target.value))} /></LabField></div>
+    <div className="lab-telemetry"><span><strong>{resharding.moduloMovedPercent}%</strong> naïve modulo movement</span><span><strong>{resharding.consistentMovedPercent}%</strong> consistent-hash estimate</span><span><strong>{movement.movedPercent}%</strong> sampled key movement</span></div>
+    <div className="shard-ring">{Array.from({ length: nextNodes }, (_, index) => <span key={index}>node {index + 1}</span>)}<div>{shardKeys.map((key) => <code className="key-chip" key={key}>{key} → {movement.after[key]}</code>)}</div></div>
+    {movement.moved.length > 0 && <p className="muted">Sample keys moved: {movement.moved.join(', ')}. The estimate is not a substitute for measuring a real ring.</p>}
     <label className="checkbox-label"><input type="checkbox" checked={hotkey} onChange={(event) => setHotkey(event.target.checked)} /> Include a hot celebrity key</label>
     {hotkey && <LabNote tone="warning">A popular key can concentrate traffic on one shard even with perfect hashing. Consider caching, replication, or application-level mitigation.</LabNote>}
     <LabNote>{resharding.note} Quorum overlap alone does not replace version checks or careful read routing.</LabNote>
@@ -94,15 +106,26 @@ export function DistributedConsistencyLab() {
   const [isolated, setIsolated] = useState(2);
   const [mode, setMode] = useState<'CP' | 'AP'>('CP');
   const [partition, setPartition] = useState(true);
-  const election = analyzePartition(nodes, isolated);
+  const [candidate, setCandidate] = useState('node-1');
+  const [term, setTerm] = useState(1);
+  const clusterNodes = Math.max(2, Math.floor(nodes));
+  const isolatedNodes = Math.min(clusterNodes - 1, Math.max(0, Math.floor(isolated)));
+  const election = analyzePartition(clusterNodes, partition ? isolatedNodes : 0);
+  const candidateOptions = Array.from({ length: clusterNodes }, (_, index) => `node-${index + 1}`);
+  const selectedCandidate = candidateOptions.includes(candidate) ? candidate : candidateOptions[0];
+  const raft = simulateRaftElection({ nodes: clusterNodes, isolatedNodes: partition ? isolatedNodes : 0, candidate: selectedCandidate, term });
   const consistency = !partition || mode === 'CP';
-  const availability = !partition || mode === 'AP';
+  const availability = !partition || mode === 'AP' || election.canElect;
   return <div className="lab-workspace additional-lab">
-    <div className="lab-controls grid grid-3"><LabField label="Cluster nodes"><input className="input mono" type="number" min="2" value={nodes} onChange={(event) => setNodes(Number(event.target.value))} /></LabField><LabField label="Nodes isolated"><input className="input mono" type="number" min="1" max={nodes - 1} value={isolated} onChange={(event) => setIsolated(Number(event.target.value))} /></LabField><LabField label="Partition choice"><select className="select" value={mode} onChange={(event) => setMode(event.target.value as 'CP' | 'AP')}><option value="CP">CP · reject minority writes</option><option value="AP">AP · accept and reconcile</option></select></LabField></div>
+    <div className="lab-controls grid grid-3"><LabField label="Cluster nodes"><input className="input mono" type="number" min="2" value={nodes} onChange={(event) => setNodes(Number(event.target.value))} /></LabField><LabField label="Nodes isolated"><input className="input mono" type="number" min="0" max={clusterNodes - 1} value={isolated} onChange={(event) => setIsolated(Number(event.target.value))} /></LabField><LabField label="Partition choice"><select className="select" value={mode} onChange={(event) => setMode(event.target.value as 'CP' | 'AP')}><option value="CP">CP · reject minority writes</option><option value="AP">AP · accept and reconcile</option></select></LabField></div>
     <label className="checkbox-label"><input type="checkbox" checked={partition} onChange={(event) => setPartition(event.target.checked)} /> Network partition active</label>
-    <div className="partition-visual"><div><strong>Group A · {election.isolated} node(s)</strong><span>{election.isolated >= election.majority ? 'can elect' : 'cannot elect'}</span></div><div><strong>Group B · {nodes - election.isolated} node(s)</strong><span>{nodes - election.isolated >= election.majority ? 'can elect' : 'cannot elect'}</span></div></div>
+    <div className="partition-visual"><div><strong>Group A · {election.isolated} node(s)</strong><span>{election.isolated >= election.majority ? 'can elect' : 'cannot elect'}</span></div><div><strong>Group B · {clusterNodes - election.isolated} node(s)</strong><span>{clusterNodes - election.isolated >= election.majority ? 'can elect' : 'cannot elect'}</span></div></div>
     <div className="lab-verdict"><span className={`badge ${election.canElect ? 'badge-green' : 'badge-red'}`}>{election.canElect ? 'MAJORITY AVAILABLE' : 'NO MAJORITY'}</span><p>Majority required: {election.majority}. Largest partition: {election.largestGroup}. {election.note}</p></div>
-    <div className="lab-telemetry"><span><strong>{consistency ? 'YES' : 'NO'}</strong> consistency in model</span><span><strong>{availability ? 'YES' : 'NO'}</strong> availability in model</span><span><strong>{mode}</strong> partition choice</span></div>
-    <LabNote>{partition ? 'During a partition, CAP forces a consistency/availability choice. PACELC also asks what happens during normal operation between latency and consistency.' : 'With no partition, this simplified model allows both; real systems still have latency, failure, and consistency trade-offs.'}</LabNote>
+    <div className="lab-controls grid grid-3"><LabField label="Raft candidate"><select className="select" value={selectedCandidate} onChange={(event) => setCandidate(event.target.value)}>{candidateOptions.map((id) => <option key={id} value={id}>{id}</option>)}</select></LabField><LabField label="Election term"><input className="input mono" type="number" min="1" value={term} onChange={(event) => setTerm(Math.max(1, Number(event.target.value)))} /></LabField><div className="lab-output"><span className="field-label">Election result</span><span className={`badge ${raft.canElect ? 'badge-green' : 'badge-red'}`}>{raft.leader ?? 'NO LEADER'}</span></div></div>
+    <div className="button-row"><button type="button" className="button button-secondary button-small" onClick={() => setTerm((current) => current + 1)}>Start next election</button></div>
+    <ol className="stack">{raft.events.map((event) => <li className="muted" key={event}>{event}</li>)}</ol>
+    <LabTable columns={['node', 'term', 'role', 'votedFor', 'isolated']} rows={raft.nodes.map((node) => ({ node: node.id, term: node.term, role: node.role, votedFor: node.votedFor ?? '—', isolated: node.isolated ? 'yes' : 'no' }))} />
+    <div className="lab-telemetry"><span><strong>{consistency ? 'YES' : 'NO'}</strong> consistency in model</span><span><strong>{availability ? 'YES' : 'NO'}</strong> availability in model</span><span><strong>{mode}</strong> partition choice</span><span><strong>{raft.votes}/{clusterNodes}</strong> votes</span></div>
+    <LabNote>{partition ? 'During a partition, CAP forces a consistency/availability choice. PACELC also asks what happens during normal operation between latency and consistency.' : 'With no partition, this simplified model allows both; real systems still have latency, failure, and consistency trade-offs.'} The Raft view is one deterministic election, not a complete log-replication or membership implementation.</LabNote>
   </div>;
 }

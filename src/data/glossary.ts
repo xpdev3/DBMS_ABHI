@@ -1,5 +1,9 @@
 export interface GlossaryTerm { term: string; symbol?: string; definition: string; module: string }
 
+export function glossarySlug(term: string): string {
+  return term.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
 export const glossary: GlossaryTerm[] = [
   { term: 'ACID', definition: 'Atomicity, consistency, isolation, and durability—the four classic transaction properties.', module: 'm11' },
   { term: 'Attribute closure', symbol: 'X⁺', definition: 'The set of all attributes functionally determined by a starting set of attributes.', module: 'm07' },
@@ -15,4 +19,13 @@ export const glossary: GlossaryTerm[] = [
   { term: 'Relational algebra', symbol: 'σ, π, ⋈', definition: 'A formal language of selection, projection, joins, and set operations over relations.', module: 'm04' },
   { term: 'Three-valued logic', definition: 'SQL uses TRUE, FALSE, and UNKNOWN when comparisons involve NULL.', module: 'm03' },
   { term: 'Write-ahead logging', symbol: 'WAL', definition: 'A recovery technique that makes log records durable before corresponding data pages.', module: 'm12' },
+  { term: 'DBMS', definition: 'Database management system: software that coordinates data storage, queries, concurrency, and recovery.', module: 'm01' },
+  { term: 'Entity', definition: 'A distinguishable object or concept in a data model, such as a customer, book, or course.', module: 'm02' },
+  { term: 'Join', symbol: '⋈', definition: 'A relational operation that combines rows by matching values from related relations.', module: 'm04' },
+  { term: 'SQL', definition: 'Structured Query Language: a declarative language for defining, querying, and managing relational data.', module: 'm05' },
+  { term: 'View', definition: 'A named, stored query definition that presents a relation without necessarily storing its result rows.', module: 'm06' },
+  { term: 'Index', definition: 'An auxiliary access structure that helps a database find rows without scanning the entire table.', module: 'm09' },
+  { term: 'Query optimizer', definition: 'The DBMS component that chooses a low-cost physical execution plan for a logical query.', module: 'm10' },
+  { term: 'Security', definition: 'Controls that protect database data through authentication, authorization, encryption, and safe query handling.', module: 'm13' },
+  { term: 'Replication', definition: 'Maintaining copies of data on multiple nodes to provide resilience, availability, or read scalability.', module: 'm14' },
 ];
