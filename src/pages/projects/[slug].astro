@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectMilestones from '../../components/ProjectMilestones';
 import { projects } from '../../data/projects';
+import '../../styles/projects.css';
 
 export function getStaticPaths() {
   return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
@@ -34,6 +35,16 @@ const playgroundHref = project.dataset && project.starterQuery
             <div class="row-between wrap"><div><span class="eyebrow">Starter SQL</span><h3 id={`starter-${project.slug}`}>Start with a real query</h3></div>{playgroundHref && <a class="button button-primary button-small" href={playgroundHref}>Run in playground <span aria-hidden="true">→</span></a>}</div>
             <pre class="project-starter-sql" tabindex="0"><code>{project.starterQuery}</code></pre>
             <p class="faint">The query opens in the local SQL editor. You can inspect its plan, change it, or export it before running.</p>
+          </section>}
+          {project.verification && <section class="project-verification" aria-labelledby={`verification-${project.slug}`}>
+            <span class="eyebrow">Verification queries</span>
+            <h3 id={`verification-${project.slug}`}>Check the result, not just the syntax</h3>
+            <p class="muted">Run each query against the bundled dataset and compare the actual rows with the expected assertion.</p>
+            {project.verification.map((verification, index) => <article class="project-verification-item">
+              <h4>Verification {index + 1}</h4>
+              <pre class="project-starter-sql" tabindex="0"><code>{verification.query}</code></pre>
+              <p class="muted"><strong>Expected result:</strong> {verification.assertion}</p>
+            </article>)}
           </section>}
           {playgroundHref && <a class="button button-secondary button-small" href={playgroundHref}>Open {project.dataset} in playground</a>}
         </section>

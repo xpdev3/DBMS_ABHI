@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { modules } from '../data/curriculum';
+import { allLessons, modules } from '../data/curriculum';
 import { questions } from '../data/questions';
 import { exportSnapshot, importSnapshot, moduleMastery, prerequisiteGaps, readSnapshot, type LearnerSnapshot } from '../lib/learnerStore';
 import { gradeReviewCard, listDueReviewCards } from '../lib/spacedRepetition';
 import type { ReviewCard } from '../lib/learnerStore';
 import { readExamResults, type ExamResult } from '../lib/exam';
+import { readBookmarks, type LessonBookmark } from '../lib/notes';
+import { readRecentQueries } from '../lib/recentQueries';
 
 function formatAttemptDate(value: string | undefined) {
   if (!value) return 'Earlier attempt';
@@ -25,14 +27,23 @@ export default function LearningDashboard() {
   const [snapshot, setSnapshot] = useState<LearnerSnapshot>({ version: 1, lessonProgress: {}, attempts: [], projectProgress: {}, labProgress: {}, reviewCards: [] });
   const [dueCards, setDueCards] = useState<ReviewCard[]>([]);
   const [examResults, setExamResults] = useState<ExamResult[]>([]);
+  const [bookmarks, setBookmarks] = useState<LessonBookmark[]>([]);
+  const [recentQueries, setRecentQueries] = useState<string[]>([]);
   const [message, setMessage] = useState('');
 
   const refreshDue = () => { void listDueReviewCards().then(setDueCards); };
 
   useEffect(() => {
+    const refreshActivity = () => {
+      setBookmarks(readBookmarks());
+      setRecentQueries(readRecentQueries());
+    };
     setSnapshot(readSnapshot());
     setExamResults(readExamResults());
+    refreshActivity();
     refreshDue();
+    window.addEventListener('storage', refreshActivity);
+    return () => window.removeEventListener('storage', refreshActivity);
   }, []);
 
   const completedLessons = Object.values(snapshot.lessonProgress).filter(Boolean).length;
@@ -42,6 +53,10 @@ export default function LearningDashboard() {
   const moduleRows = useMemo(() => modules.map((module) => ({ ...module, ...moduleMastery(module, snapshot) })), [snapshot]);
   const gaps = useMemo(() => prerequisiteGaps(modules, snapshot), [snapshot]);
   const recentAttempts = [...snapshot.attempts].reverse();
+  const bookmarkedLessons = useMemo(() => bookmarks.flatMap((bookmark, index) => {
+    const lesson = allLessons.find((item) => item.id === bookmark.lessonId);
+    return lesson ? [{ bookmark, lesson, index }] : [];
+  }), [bookmarks]);
 
   const exportProgress = () => downloadJson(exportSnapshot(snapshot));
   const importProgress = async (file: File | undefined) => {
@@ -64,10 +79,23 @@ export default function LearningDashboard() {
 
   return (
     <div className="stack" style={{ gap: 22 }}>
-      <div className="practice-stats"><div><strong>{completedLessons}</strong><span>lessons completed</span></div><div><strong>{accuracy}%</strong><span>question accuracy</span></div><div><strong>{completedMilestones}</strong><span>project milestones</span></div><div><strong>{dueCards.length}</strong><span>reviews due</span></div></div>
+      <div className="practice-stats"><div><strong>{completedLessons}</strong><span>{completedLessons === 1 ? 'lesson' : 'lessons'} completed</span></div><div><strong>{accuracy}%</strong><span>question accuracy</span></div><div><strong>{completedMilestones}</strong><span>project milestones</span></div><div><strong>{dueCards.length}</strong><span>reviews due</span></div></div>
       {message && <div className="callout callout-green" role="status">{message}</div>}
       <div className="row-between wrap"><div><span className="eyebrow">Your learning map</span><h2 style={{ marginTop: 8 }}>Module mastery</h2></div><div className="button-row"><label className="button button-secondary button-small file-button">Import progress JSON<input type="file" accept=".json,application/json" onChange={(event) => void importProgress(event.target.files?.[0])} /></label><button type="button" className="button button-secondary button-small" onClick={exportProgress}>Export progress JSON</button></div></div>
       <div className="dashboard-grid">{moduleRows.map((module) => <a className="dashboard-module" href={`/atlas#${module.id}`} key={module.id}><div className="row-between"><span className="mono">{module.id.toUpperCase()}</span><span className="mono">{module.score}% mastery</span></div><h3>{module.title}</h3><div className="progress-track" role="progressbar" aria-label={`${module.id} mastery`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={module.score}><span style={{ width: `${module.score}%` }} /></div><span className="faint">{module.completedLessons}/{module.lessons.length} lessons · {module.assessmentAttempts} attempts · {module.coveredQuestions}/{module.questionTotal} questions covered</span></a>)}</div>
+
+      <div className="grid grid-2 dashboard-activity-grid">
+        <section id="bookmarked-lessons" className="card card-pad" aria-labelledby="bookmarked-lessons-heading">
+          <div className="row-between wrap"><div><span className="eyebrow">Saved for later</span><h2 id="bookmarked-lessons-heading" style={{ marginTop: 8 }}>Bookmarked lessons</h2></div><span className="badge">{bookmarks.length} saved</span></div>
+          {bookmarkedLessons.length === 0 ? <p className="muted dashboard-activity-empty">Bookmark a lesson from any lesson page to keep it here.</p> : <div className="dashboard-activity-list">{bookmarkedLessons.slice(0, 5).map(({ bookmark, lesson, index }) => <a className="dashboard-activity-link" href={`/learn/${lesson.module}/${lesson.id}${bookmark.headingSlug ? `#${bookmark.headingSlug}` : ''}`} key={`${bookmark.id ?? lesson.id}-${index}`}><span><strong>{lesson.title}</strong><small>{lesson.id}{bookmark.headingSlug ? ` · ${bookmark.headingSlug}` : ''}</small></span><span aria-hidden="true">→</span></a>)}</div>}
+          <a className="text-link dashboard-activity-footer" href="/notes">Manage bookmarks →</a>
+        </section>
+        <section id="recent-playground-queries" className="card card-pad" aria-labelledby="recent-playground-queries-heading">
+          <div className="row-between wrap"><div><span className="eyebrow">Local SQL activity</span><h2 id="recent-playground-queries-heading" style={{ marginTop: 8 }}>Recent playground queries</h2></div><span className="badge">{recentQueries.length} saved</span></div>
+          {recentQueries.length === 0 ? <p className="muted dashboard-activity-empty">Run a query in the playground to see it here.</p> : <div className="dashboard-activity-list">{recentQueries.slice(0, 5).map((query, index) => <div className="dashboard-query-row" key={`${index}-${query}`}><div><code title={query}>{query.split('\n')[0]}</code><span className="faint">{query.split('\n').length} line{query.split('\n').length === 1 ? '' : 's'} · saved locally</span></div><a className="text-link" href="/playground">Open playground →</a></div>)}</div>}
+          <a className="text-link dashboard-activity-footer" href="/playground">Run another query →</a>
+        </section>
+      </div>
 
       <section id="reviews" className="card card-pad" aria-labelledby="reviews-heading">
         <div className="row-between"><div><span className="eyebrow">FSRS · IndexedDB</span><h2 id="reviews-heading" style={{ marginTop: 8 }}>Spaced repetition</h2></div><span className="badge badge-accent">{dueCards.length} due</span></div>

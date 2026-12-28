@@ -19,6 +19,8 @@ import {
 import { allLessons, modules } from '../data/curriculum';
 import { labs } from '../data/labs';
 import { dueReviewCards, readSnapshot, type LearnerSnapshot } from '../lib/learnerStore';
+import { readBookmarks } from '../lib/notes';
+import { readRecentQueries } from '../lib/recentQueries';
 import { createEnergyFibresScene, type EnergyFibresScene } from '../lib/energyFibresScene';
 import {
   energyScrollUnitsAtScroll,
@@ -39,9 +41,14 @@ function ScrambleLine({ text, start, source = 'story', className = '' }: Scrambl
   return (
     <span className={`energy-scramble ${className}`} data-scramble data-start={start} data-source={source}>
       <span className="sr-only">{text}</span>
-      {Array.from(text).map((character, index) => (
-        <span aria-hidden="true" data-scramble-char data-original={character} key={`${index}-${character}`}>{character}</span>
-      ))}
+      {text.split(/(\s+)/).map((segment, segmentIndex) => {
+        if (/^\s+$/.test(segment)) return segment;
+        return <span className="energy-scramble-word" key={`${segmentIndex}-${segment}`}>
+          {Array.from(segment).map((character, index) => (
+            <span aria-hidden="true" data-scramble-char data-original={character} key={`${segmentIndex}-${index}-${character}`}>{character}</span>
+          ))}
+        </span>;
+      })}
     </span>
   );
 }
@@ -60,13 +67,8 @@ const emptyStats: DashboardStats = { snapshot: { version: 1, lessonProgress: {},
 function readDashboardStats(): DashboardStats {
   const snapshot = readSnapshot();
   const correct = snapshot.attempts.filter((attempt) => attempt.correct).length;
-  let bookmarks = 0;
-  let recentQueries: string[] = [];
-  try {
-    bookmarks = JSON.parse(localStorage.getItem('dbms-bookmarks') || '[]').length || 0;
-    const queries = JSON.parse(localStorage.getItem('dbms-recent-queries') || '[]');
-    if (Array.isArray(queries)) recentQueries = queries.filter((query): query is string => typeof query === 'string').slice(0, 3);
-  } catch { /* Storage is optional; the dashboard remains usable without it. */ }
+  const bookmarks = readBookmarks().length;
+  const recentQueries = readRecentQueries().slice(0, 3);
   return {
     snapshot,
     accuracy: snapshot.attempts.length ? Math.round((correct / snapshot.attempts.length) * 100) : 0,
@@ -114,7 +116,7 @@ function Dashboard({ stats }: { stats: DashboardStats }) {
         <div className="energy-dashboard-main">
           <div className="energy-dashboard-heading">
             <div><span className="energy-dashboard-kicker">YOUR LEARNING MAP</span><h2>Good to see you, builder.</h2><p>One query. Every layer. Keep the thread.</p></div>
-            <span className="energy-dashboard-chip"><span className="energy-live-dot" />{stats.completed} lessons complete</span>
+            <span className="energy-dashboard-chip"><span className="energy-live-dot" />{stats.completed} {stats.completed === 1 ? 'lesson' : 'lessons'} complete</span>
           </div>
           <div className="energy-kpi-grid">
             {kpis.map(({ label, value, note, icon: Icon }) => <div className="energy-kpi" key={label}><div className="energy-kpi-label"><Icon size={13} aria-hidden="true" /><span>{label}</span></div><strong>{value}</strong><small>{note}</small></div>)}
@@ -125,7 +127,6 @@ function Dashboard({ stats }: { stats: DashboardStats }) {
               <div className="energy-bars" role="img" aria-label="Query confidence by database layer: parse 86 percent, plan 58 percent, storage 36 percent, locking 24 percent, commit 14 percent">
                 {bars.map((value, index) => <div className="energy-bar-column" key={barLabels[index]}><span className="energy-bar-value">{value}%</span><div className="energy-bar-track"><span className="energy-bar" style={{ height: `${value}%`, '--bar-depth': `${index * 2}px` } as CSSProperties} /></div><small>{barLabels[index]}</small></div>)}
               </div>
-              <div className="energy-chart-axis"><span>APR 12</span><span>APR 13</span><span>APR 14</span><span>APR 15</span><span>APR 16</span><span>APR 17</span></div>
             </section>
             <section className="energy-news-card" aria-labelledby="energy-news-title">
               <div className="energy-card-heading"><div><span>RECENT SIGNALS</span><h3 id="energy-news-title">Latest from your universe</h3></div><ArrowUpRight size={15} aria-hidden="true" /></div>
@@ -134,7 +135,7 @@ function Dashboard({ stats }: { stats: DashboardStats }) {
               {stats.recentQueries.length > 0 && <div className="energy-recent-query"><span>RECENT QUERY</span><code>{stats.recentQueries[0].split('\n')[0]}</code></div>}
             </section>
           </div>
-          <div className="energy-opportunities-heading"><div><span>CONTINUE EXPLORING</span><h3>Renewable opportunities</h3></div><a href="/learn">View all chapters <ArrowRight size={13} aria-hidden="true" /></a></div>
+          <div className="energy-opportunities-heading"><div><span>CONTINUE EXPLORING</span><h3>Core DBMS topics</h3></div><a href="/learn">View all chapters <ArrowRight size={13} aria-hidden="true" /></a></div>
           <div className="energy-opportunity-grid">{opportunities.map(({ title, meta, href, icon: Icon }) => <a href={href} key={title}><span><Icon size={15} aria-hidden="true" /></span><strong>{title}</strong><small>{meta}</small><ArrowUpRight size={13} aria-hidden="true" /></a>)}</div>
           <div className="energy-dashboard-actions"><a className="energy-dashboard-primary" href="/learn">Enter Learn <ArrowRight size={15} aria-hidden="true" /></a><a className="energy-dashboard-secondary" href="/playground"><Play size={14} aria-hidden="true" />Open Playground</a><span className="energy-dashboard-note"><span className="energy-live-dot" />{labs.length} labs · no account required</span></div>
         </div>
@@ -261,7 +262,7 @@ export default function EnergyFibres() {
           <div className="energy-story-copy">
             <span className="energy-eyebrow"><span className="energy-ring-icon" aria-hidden="true" /><ScrambleLine text="ABOUT THE PLATFORM" start={4.8} /></span>
             <h2><ScrambleLine text="One platform." start={4.8} /><br /><ScrambleLine text="Endless clarity." start={5.07} /></h2>
-            <p>We unify generation, storage and demand into one solution — so you can focus on the query, not maintaining the machinery.</p>
+            <p>We unify storage, indexing, queries, and transactions in one interactive system.</p>
             <a className="energy-story-link" href="/learn/m01">Start with the fundamentals <ArrowRight size={14} aria-hidden="true" /></a>
           </div>
         </div>
@@ -272,7 +273,7 @@ export default function EnergyFibres() {
           </div>
         </div>
         <Dashboard stats={stats} />
-        <div className="energy-stage-caption" aria-hidden="true"><span>DBMS UNIVERSE</span><span>SCROLL TO EXPLORE</span></div>
+        <div className="energy-stage-caption" aria-hidden="true"><span>DBMS UNIVERSE</span><span data-energy-scroll-caption>SCROLL TO EXPLORE</span></div>
       </div>
       <div className="energy-entries" aria-label="Explore DBMS Universe">
         <div className="energy-entries-intro"><span className="energy-eyebrow"><span className="energy-ring-icon" aria-hidden="true" />CHOOSE YOUR NEXT QUERY</span><h2>From first principles<br />to production thinking.</h2><p>{moduleCount} chapters, {allLessons.length} guided lessons, and {labs.length} places to experiment. Every path works offline.</p></div>

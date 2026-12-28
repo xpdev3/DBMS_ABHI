@@ -1,3 +1,8 @@
+export interface ProjectVerification {
+  query: string;
+  assertion: string;
+}
+
 export interface Project {
   slug: string;
   number: string;
@@ -8,6 +13,7 @@ export interface Project {
   milestones: string[];
   dataset?: string;
   starterQuery?: string;
+  verification?: ProjectVerification[];
 }
 
 export const projects: Project[] = [
@@ -15,7 +21,27 @@ export const projects: Project[] = [
 FROM loans l
 JOIN books b ON b.isbn = l.isbn
 WHERE l.returned_date IS NULL
-ORDER BY l.due_date;` },
+ORDER BY l.due_date;`,
+    verification: [
+      {
+        query: `SELECT l.member_name, b.title, l.due_date
+FROM loans l
+JOIN books b ON b.isbn = l.isbn
+WHERE l.returned_date IS NULL
+ORDER BY l.due_date, l.loan_id;`,
+        assertion: 'Returns 1 active loan: Riya — Database System Concepts, due 2026-04-10.',
+      },
+      {
+        query: `SELECT bc.isbn, bc.copy_no, bc.shelf_loc
+FROM book_copies bc
+LEFT JOIN loans l ON l.isbn = bc.isbn
+  AND l.copy_no = bc.copy_no
+  AND l.returned_date IS NULL
+WHERE l.loan_id IS NULL
+ORDER BY bc.isbn, bc.copy_no;`,
+        assertion: 'Returns 2 copies without an active loan: Database System Concepts copy 2 (A-12), then Database Internals copy 1 (B-04).',
+      },
+    ] },
   { slug: 'student-information', number: 'P02', title: 'Student Information System', level: 'Beginner', description: 'Model students, courses, prerequisites, and enrollments with reliable transcript queries.', concepts: ['Composite keys', 'Recursive CTEs', 'Aggregation', 'GPA calculation'], milestones: ['Create the schema and grade lookup', 'Add recursive prerequisites', 'Build a transcript query', 'Handle retakes and NULL grades'], dataset: 'university_db', starterQuery: `SELECT s.name, c.title, e.semester, e.grade_points
 FROM students s
 JOIN enrollments e ON e.student_id = s.student_id

@@ -54,6 +54,39 @@ describe('SQL practice corpus', () => {
     }
   });
 
+  it('executes project verification queries and checks the library assertions', () => {
+    const verificationProjects = projects.filter((project) => project.dataset && project.verification?.length);
+    expect(verificationProjects.length).toBeGreaterThan(0);
+    for (const project of verificationProjects) {
+      const database = openDataset(project.dataset!);
+      try {
+        for (const verification of project.verification!) {
+          const result = database.exec(verification.query);
+          expect(result.length, `${project.slug} verification query`).toBeGreaterThan(0);
+          expect(result[0].columns.length).toBeGreaterThan(0);
+        }
+      } catch (error) {
+        throw new Error(`${project.slug} verification SQL failed against ${project.dataset}: ${error instanceof Error ? error.message : String(error)}`);
+      } finally {
+        database.close();
+      }
+    }
+
+    const library = projects.find((project) => project.slug === 'library-management')!;
+    const database = openDataset(library.dataset!);
+    try {
+      const activeLoans = database.exec(library.verification![0].query)[0];
+      expect(activeLoans.values).toEqual([['Riya', 'Database System Concepts', '2026-04-10']]);
+      const availableCopies = database.exec(library.verification![1].query)[0];
+      expect(availableCopies.values).toEqual([
+        ['978-0078022159', 2, 'A-12'],
+        ['978-1492040316', 1, 'B-04'],
+      ]);
+    } finally {
+      database.close();
+    }
+  });
+
   it('executes every SQLite-linked question reference SQL', () => {
     const linkedQuestions = questions.filter((question) => question.sql && question.dataset);
     expect(linkedQuestions.length).toBeGreaterThan(0);

@@ -91,6 +91,13 @@ export function updateEnergyDom(root: HTMLElement, frame: EnergyDomFrame) {
     dashboard.dataset.progress = progress.toFixed(4);
   }
 
+  const scrollCaption = root.querySelector<HTMLElement>('[data-energy-scroll-caption]');
+  if (scrollCaption) {
+    const opacity = 1 - ramp(tau, 17.8, 19.1);
+    scrollCaption.style.opacity = String(opacity);
+    scrollCaption.style.visibility = opacity <= 0.001 ? 'hidden' : 'visible';
+  }
+
   const header = root.ownerDocument.querySelector<HTMLElement>('.site-header');
   if (header) header.style.opacity = reducedMotion ? '1' : String(ramp(introTime, 0.067, 0.13));
   const primaryCta = root.querySelector<HTMLElement>('[data-energy-primary-cta]');
