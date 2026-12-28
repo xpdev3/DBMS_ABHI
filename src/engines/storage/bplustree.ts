@@ -56,9 +56,12 @@ export class BPlusTree {
   }
 
   search(key: number) {
-    this.reads += 1;
     let current = this.root;
-    while (!current.leaf) {
+    // Every node visited on the root-to-leaf path is a page read. Count the
+    // leaf as well as each internal page instead of counting one search.
+    while (true) {
+      this.reads += 1;
+      if (current.leaf) break;
       let index = 0;
       while (index < current.keys.length && key >= current.keys[index]) index += 1;
       current = current.children[index];
@@ -69,7 +72,9 @@ export class BPlusTree {
   rangeScan(low: number, high: number) {
     if (low > high) return [];
     let current = this.root;
-    while (!current.leaf) {
+    while (true) {
+      this.reads += 1;
+      if (current.leaf) break;
       let index = 0;
       while (index < current.keys.length && low >= current.keys[index]) index += 1;
       current = current.children[index];
@@ -80,7 +85,9 @@ export class BPlusTree {
         if (key > high) return result;
         if (key >= low) result.push(key);
       }
-      current = current.next!;
+      if (!current.next) break;
+      current = current.next;
+      this.reads += 1;
     }
     return result;
   }

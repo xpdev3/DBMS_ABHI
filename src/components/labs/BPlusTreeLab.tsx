@@ -27,6 +27,7 @@ export default function BPlusTreeLab() {
   const [keyInput, setKeyInput] = useState(initialKeys);
   const [step, setStep] = useState(() => parseKeys(initialKeys).length);
   const [playing, setPlaying] = useState(false);
+  const [pageReads, setPageReads] = useState(0);
   const [order, setOrder] = useState(4);
   const [key, setKey] = useState('5');
   const [low, setLow] = useState('2');
@@ -47,6 +48,7 @@ export default function BPlusTreeLab() {
     setKeyInput(value);
     setStep(parseKeys(value).length);
     setPlaying(false);
+    setPageReads(0);
   };
   const addKey = () => {
     const value = Number(key);
@@ -57,8 +59,24 @@ export default function BPlusTreeLab() {
   };
   const reset = () => { updateKeys(initialKeys); setMessage('Reset to the authored key sequence.'); };
   const loadPreset = () => { updateKeys(sequentialKeys); setMessage('Loaded sequential keys.'); };
+  const search = () => {
+    const value = Number(key);
+    if (!Number.isFinite(value)) { setMessage('Enter a finite numeric key.'); return; }
+    const before = tree.pageReads;
+    const found = tree.search(value);
+    const reads = tree.pageReads - before;
+    setPageReads((current) => current + reads);
+    setMessage(`Search ${key}: ${found ? 'found' : 'not found'} · ${reads} page read${reads === 1 ? '' : 's'} this search`);
+  };
+  const runRange = () => {
+    const before = tree.pageReads;
+    const result = tree.rangeScan(Number(low), Number(high));
+    const reads = tree.pageReads - before;
+    setPageReads((current) => current + reads);
+    setMessage(`Range [${low}, ${high}] → [${result.join(', ')}] · ${reads} page read${reads === 1 ? '' : 's'}`);
+  };
   const exportState = () => {
-    const state = { lab: 'lab-bplustree', order, visibleStep: step, totalKeys: keys.length, visibleKeys, height: tree.height(), leaves: tree.leaves().map((leaf) => ({ id: leaf.id, keys: leaf.keys })), sortedKeys: tree.sortedKeys(), pageReads: tree.pageReads, model: 'PEDAGOGICAL SIMULATION' };
+    const state = { lab: 'lab-bplustree', order, visibleStep: step, totalKeys: keys.length, visibleKeys, height: tree.height(), leaves: tree.leaves().map((leaf) => ({ id: leaf.id, keys: leaf.keys })), sortedKeys: tree.sortedKeys(), pageReads, model: 'PEDAGOGICAL SIMULATION' };
     const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
     const anchor = document.createElement('a');
     anchor.href = url;
@@ -68,12 +86,12 @@ export default function BPlusTreeLab() {
   };
 
   return <div className="lab-workspace">
-    <div className="lab-controls grid grid-2"><label><span className="field-label">Keys</span><input className="input mono" value={keyInput} onChange={(event) => updateKeys(event.target.value)} /></label><label><span className="field-label">Order (maximum children)</span><select className="select" value={order} onChange={(event) => setOrder(Number(event.target.value))}>{[3, 4, 5, 6, 7].map((value) => <option key={value} value={value}>{value}</option>)}</select></label></div>
-    <div className="lab-controls grid grid-2"><label><span className="field-label">Key to insert or search</span><input className="input mono" value={key} onChange={(event) => setKey(event.target.value)} /></label><div className="button-row"><button type="button" className="button button-primary button-small" onClick={addKey}>Insert</button><button type="button" className="button button-secondary button-small" onClick={() => setMessage(`Search ${key}: ${tree.search(Number(key)) ? 'found' : 'not found'} · ${tree.pageReads} page read(s)`)}>Search</button></div></div>
+    <div className="lab-controls grid grid-2"><label><span className="field-label">Keys</span><input className="input mono" value={keyInput} onChange={(event) => updateKeys(event.target.value)} /></label><label><span className="field-label">Order (maximum children)</span><select className="select" value={order} onChange={(event) => { setOrder(Number(event.target.value)); setPageReads(0); }}>{[3, 4, 5, 6, 7].map((value) => <option key={value} value={value}>{value}</option>)}</select></label></div>
+    <div className="lab-controls grid grid-2"><label><span className="field-label">Key to insert or search</span><input className="input mono" value={key} onChange={(event) => setKey(event.target.value)} /></label><div className="button-row"><button type="button" className="button button-primary button-small" onClick={addKey}>Insert</button><button type="button" className="button button-secondary button-small" onClick={search}>Search</button></div></div>
     <div className="lab-controls grid grid-2"><label><span className="field-label">Range low</span><input className="input mono" value={low} onChange={(event) => setLow(event.target.value)} /></label><label><span className="field-label">Range high</span><input className="input mono" value={high} onChange={(event) => setHigh(event.target.value)} /></label></div>
-    <div className="button-row"><button type="button" className="button button-secondary button-small" onClick={() => setMessage(`Range [${low}, ${high}] → [${tree.rangeScan(Number(low), Number(high)).join(', ')}]`)}>Run range scan</button></div>
+    <div className="button-row"><button type="button" className="button button-secondary button-small" onClick={runRange}>Run range scan</button></div>
     <LabPlaybackControls playing={playing} canStepBack={step > 0} canStepForward={step < keys.length} onPlayPause={() => { if (playing) setPlaying(false); else { if (step >= keys.length) setStep(0); setPlaying(true); } }} onStepBack={() => { setPlaying(false); setStep((value) => Math.max(0, value - 1)); }} onStepForward={() => { setPlaying(false); setStep((value) => Math.min(keys.length, value + 1)); }} onReset={reset} onPreset={loadPreset} onExport={exportState} />
-    <div className="lab-telemetry"><span><strong>{tree.height()}</strong> height</span><span><strong>{tree.leaves().length}</strong> leaves</span><span><strong>{tree.sortedKeys().length}/{keys.length}</strong> visible keys</span><span><strong>{tree.pageReads}</strong> reads</span><span><strong>{step}/{keys.length}</strong> playback step</span></div>
+    <div className="lab-telemetry"><span><strong>{tree.height()}</strong> height</span><span><strong>{tree.leaves().length}</strong> leaves</span><span><strong>{tree.sortedKeys().length}/{keys.length}</strong> visible keys</span><span><strong>{pageReads}</strong> reads</span><span><strong>{step}/{keys.length}</strong> playback step</span></div>
     <p className="muted" aria-live="polite">{message}</p>
     <div className="tree-visual" role="region" aria-label="B+ tree visualization" tabIndex={0}><NodeView node={tree.root} /></div>
     <details className="lab-details"><summary>Accessible tree table</summary><LabTable columns={['node', 'parent', 'level', 'type', 'keys', 'children']} rows={nodeRows(tree.root)} /></details>

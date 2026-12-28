@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createSqlEngineClient, type SqlEngineClient, type SqlEngineId, type SqlResult } from '../../lib/sqlEngine';
 import { SqlWorkerClient, type BenchmarkResult } from '../../lib/sqlWorker';
+import ReadablePlan from '../ReadablePlan';
 import { LabField, LabNote } from './shared';
 
 const engineLabels: Record<SqlEngineId, string> = { sqlite: 'SQLite WASM', pglite: 'PGlite · PostgreSQL', duckdb: 'DuckDB · OLAP' };
@@ -106,7 +107,7 @@ export function QueryPlanLab() {
     <label><span className="field-label">SQL to inspect</span><textarea className="textarea sql-editor" aria-label="Plan lab SQL editor" value={sql} onChange={(event) => setSql(event.target.value)} spellCheck={false} /></label>
     <div className="button-row"><button type="button" className="button button-primary button-small" onClick={() => void explain()} disabled={running || !sql.trim()}>{running ? 'Working…' : 'Explain native plan'}</button><button type="button" className="button button-secondary button-small" onClick={() => void runQuery()} disabled={running || !sql.trim()}>Run query</button><button type="button" className="button button-secondary button-small" onClick={() => setSql(starterQuery)} disabled={running}>Reset query</button></div>
     <div className="query-status" role="status" aria-live="polite"><span className="status-dot" />{status}</div>
-    {plan !== null && <section aria-label="Native execution plan"><span className="field-label">Native plan · {engineLabels[engine]}</span>{Array.isArray(plan) && plan.every((item) => item && typeof item === 'object' && 'columns' in item && 'values' in item) ? (plan as SqlResult[]).map((result, index) => <ResultTable key={index} result={result} label={`Native plan rows ${index + 1}`} />) : null}<details><summary>Raw plan JSON / text</summary><pre className="plan-json" tabIndex={0}><code>{typeof plan === 'string' ? plan : JSON.stringify(plan, null, 2)}</code></pre></details></section>}
+    {plan !== null && <section aria-label="Native execution plan"><span className="field-label">Native plan · {engineLabels[engine]}</span><ReadablePlan plan={plan} engine={engine} /><details><summary>Raw plan JSON / text</summary><pre className="plan-json" tabIndex={0}><code>{typeof plan === 'string' ? plan : JSON.stringify(plan, null, 2)}</code></pre></details></section>}
     {results.length > 0 && <section aria-label="Query results">{results.map((result, index) => <ResultTable key={index} result={result} label={`Query result ${index + 1}`} />)}</section>}
     <div className="lab-telemetry"><span><strong>{schemaCount}</strong> tables</span><span><strong>{engineLabels[engine]}</strong> native engine</span><span><strong>EXPLAIN</strong> non-executing</span></div>
     <LabNote>SQLite returns EXPLAIN QUERY PLAN rows; PGlite returns PostgreSQL JSON; DuckDB returns its physical plan. PGlite uses EXPLAIN without ANALYZE so a plan request cannot mutate the teaching session.</LabNote>

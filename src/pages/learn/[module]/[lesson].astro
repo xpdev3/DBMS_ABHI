@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import LessonProgress from '../../../components/LessonProgress';
+import LessonSidebar from '../../../components/LessonSidebar';
 import BookmarkButton from '../../../components/BookmarkButton';
 import LessonVisual from '../../../components/LessonVisual';
 import LessonExample from '../../../components/LessonExample';
@@ -107,14 +108,7 @@ const practiceQuestion = content.guide
         </nav>
       </article>
 
-      <aside class="lesson-sidebar">
-        <details open>
-          <summary>{module.id.toUpperCase()} · {module.lessons.length} lessons</summary>
-          <nav aria-label={`${module.title} lessons`}>
-            {module.lessons.map((item) => <a href={`/learn/${module.id}/${item.id}`} aria-current={item.id === lesson.id ? 'page' : undefined}>{item.id} · {item.title}</a>)}
-          </nav>
-        </details>
-      </aside>
+      <LessonSidebar moduleId={module.id} moduleTitle={module.title} lessons={module.lessons} currentLessonId={lesson.id} client:load />
 
       <aside class="lesson-toolkit">
         <div class="toolkit-card"><h3>Your progress</h3><p>Saved in this browser. No account required.</p><LessonProgress lessonId={lesson.id} client:load /><BookmarkButton lessonId={lesson.id} client:load /></div>

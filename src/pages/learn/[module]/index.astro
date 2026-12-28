@@ -3,6 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { modules, type Module } from '../../../data/curriculum';
 import { chapterStories } from '../../../data/chapterStories';
 import { labs } from '../../../data/labs';
+import ChapterFinishLink from '../../../components/ChapterFinishLink';
 
 export function getStaticPaths() {
   return modules.map((module) => ({ params: { module: module.id }, props: { module } }));
@@ -90,7 +91,7 @@ const firstLesson = module.lessons[0];
         <ul class="chapter-references">
           {story.references.map((reference) => <li>{reference.url ? <a href={reference.url} target="_blank" rel="noreferrer">{reference.title} <span aria-hidden="true">↗</span></a> : reference.title}</li>)}
         </ul>
-        <a class="text-link" href={`/learn/${module.id}/${module.lessons.at(-1)!.id}`}>Finish the chapter →</a>
+        <ChapterFinishLink moduleId={module.id} lessons={module.lessons.map(({ id, title }) => ({ id, title }))} client:load />
       </div>
     </section>
   </div>
