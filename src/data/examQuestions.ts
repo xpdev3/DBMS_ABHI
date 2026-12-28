@@ -6,8 +6,8 @@ function mcq(id: string, module: string, lessonId: string, difficulty: Question[
 function nat(id: string, module: string, lessonId: string, difficulty: Question['difficulty'], prompt: string, answer: string, solution: string, misconception: string, track: QuestionTrack = 'GATE'): Question {
   return { id, type: 'NAT', module, lessonId, difficulty, track, prompt, answer, solution, misconception };
 }
-function sql(id: string, module: string, lessonId: string, difficulty: Question['difficulty'], prompt: string, answer: string, solution: string, misconception: string, dataset?: string): Question {
-  return { id, type: 'SQL', module, lessonId, difficulty, track: 'PRACTICAL', prompt, answer, solution, misconception, dataset, sql: answer };
+function sql(id: string, module: string, lessonId: string, difficulty: Question['difficulty'], prompt: string, answer: string, solution: string, misconception: string, dataset?: string, type: Question['type'] = 'SQL'): Question {
+  return { id, type, module, lessonId, difficulty, track: 'PRACTICAL', prompt, answer, solution, misconception, dataset, sql: answer };
 }
 
 export const examQuestions: Question[] = [
@@ -55,5 +55,5 @@ export const examQuestions: Question[] = [
   sql('q-exam-m06-window-sql', 'm06', 'm06-l03', 'Medium', 'Write a query that numbers orders within each customer by order date.', 'SELECT order_id, customer_id, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date) AS rn FROM orders;', 'PARTITION BY creates customer groups; ORDER BY defines the row sequence.', 'ROW_NUMBER always assigns a distinct number, unlike RANK.', 'atlasmart_db'),
   sql('q-exam-m09-index-sql', 'm09', 'm09-l05', 'Medium', 'Write SQL to create a composite index on category_id and seller_id.', 'CREATE INDEX idx_products_category_seller ON products (category_id, seller_id);', 'Column order follows the intended leftmost-prefix access pattern.', 'Index order matters.', 'atlasmart_db'),
   sql('q-exam-m10-sargable-sql', 'm10', 'm10-l07', 'Hard', 'Rewrite a YEAR(order_date) = 2026 predicate into a sargable date range.', "SELECT * FROM orders WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01';", 'A range on the bare column can use an ordinary index; verify with EXPLAIN.', 'Wrapping the column in a function can prevent ordinary index use.', 'atlasmart_db'),
-  sql('q-exam-m13-rls-sql', 'm13', 'm13-l01', 'Hard', 'Write a PostgreSQL policy that restricts rows to the current tenant using a session setting.', "CREATE POLICY tenant_isolation ON orders USING (tenant_id = current_setting('app.tenant_id')::int);", 'Row-level security restricts visible rows; the application must set the tenant context safely.', 'RLS complements rather than replaces authentication and parameterized queries.'),
+  sql('q-exam-m13-rls-sql', 'm13', 'm13-l01', 'Hard', 'Self-check: Write a PostgreSQL policy that restricts rows to the current tenant using a session setting.', "CREATE POLICY tenant_isolation ON orders USING (tenant_id = current_setting('app.tenant_id')::int);", 'Row-level security restricts visible rows; the application must set the tenant context safely.', 'RLS complements rather than replaces authentication and parameterized queries.', undefined, 'Concept'),
 ];

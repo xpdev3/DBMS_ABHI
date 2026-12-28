@@ -11,6 +11,7 @@ export default function LessonProgress({ lessonId }: { lessonId: string }) {
   const toggle = () => {
     const snapshot = toggleLesson(lessonId);
     setComplete(Boolean(snapshot.lessonProgress[lessonId]));
+    window.dispatchEvent(new Event('dbms:lesson-progress'));
   };
 
   return (

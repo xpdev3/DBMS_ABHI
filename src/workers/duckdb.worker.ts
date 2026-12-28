@@ -147,8 +147,21 @@ self.onmessage = async (event: MessageEvent) => {
     }
     if (type === 'explain') {
       const sql = String(payload.sql || '').trim().replace(/;\s*$/, '');
-      const table = await current.connection.query(`EXPLAIN ${sql}`);
-      self.postMessage({ id, ok: true, plan: tableRows(table), schema: await schema(current) });
+      let table: Awaited<ReturnType<DuckSession['connection']['query']>>;
+      try {
+        table = await current.connection.query(`EXPLAIN (FORMAT JSON) ${sql}`);
+      } catch {
+        // Older DuckDB builds may not support JSON EXPLAIN; retain a readable
+        // text-plan fallback instead of failing the whole lab.
+        table = await current.connection.query(`EXPLAIN ${sql}`);
+      }
+      const rows = tableRows(table);
+      const plan = rows.values.map((row) => {
+        const value = row.at(-1);
+        if (typeof value !== 'string') return value;
+        try { return JSON.parse(value) as unknown; } catch { return value; }
+      });
+      self.postMessage({ id, ok: true, plan, schema: await schema(current) });
       return;
     }
     if (type === 'schema') {

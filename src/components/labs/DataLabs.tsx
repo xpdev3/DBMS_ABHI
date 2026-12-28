@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { candidateKeys, isSuperkey, parseDependencies, type FunctionalDependency } from '../../engines/normalization/fdEngine';
+import { analyzeNormalization, parseDependencies, type NormalizationAnalysis } from '../../engines/normalization/fdEngine';
 import { buildHashBuckets, hashString } from '../../engines/labs/teachingLabs';
 import { LabField, LabNote, LabTable } from './shared';
 
@@ -186,7 +186,7 @@ export function JoinAnimatorLab() {
   </div>;
 }
 
-type NormalizationResult = { keys: string[][]; partial: FunctionalDependency[]; bcnfViolations: FunctionalDependency[]; decomposition: string[]; error?: string };
+type NormalizationResult = NormalizationAnalysis & { error?: string };
 
 export function NormalizationLab() {
   const [attributes, setAttributes] = useState('StudentID, CourseID, Instructor, Grade');
@@ -197,26 +197,29 @@ export function NormalizationLab() {
       const attrs = attributes.split(',').map((item) => item.trim()).filter(Boolean);
       if (attrs.length > 12) throw new Error('Use at most 12 attributes so candidate-key enumeration remains interactive.');
       const dependencies = parseDependencies(dependencyInput);
-      const keys = candidateKeys(attrs, dependencies);
-      const prime = new Set(keys.flat());
-      const partial = dependencies.filter((dependency) => keys.some((key) => key.length > dependency.left.length && dependency.left.every((attribute) => key.includes(attribute)) && dependency.right.some((attribute) => !prime.has(attribute))));
-      const bcnfViolations = dependencies.filter((dependency) => !isSuperkey(dependency.left, attrs, dependencies) && dependency.right.some((attribute) => !dependency.left.includes(attribute)));
-      const decomposition: string[] = [];
-      const violation = partial[0] ?? bcnfViolations[0];
-      if (violation) {
-        const moved = [...violation.left, ...violation.right];
-        const remaining = attrs.filter((attribute) => !violation.right.includes(attribute));
-        decomposition.push(`${moved.join(', ')}`, remaining.join(', '));
-      } else decomposition.push('No dependency violation found; the relation is BCNF under this model.');
-      return { keys, partial, bcnfViolations, decomposition };
-    } catch (error) { return { keys: [], partial: [], bcnfViolations: [], decomposition: [], error: error instanceof Error ? error.message : 'Invalid input.' }; }
+      return analyzeNormalization(attrs, dependencies);
+    } catch (error) {
+      return { keys: [], partial: [], bcnfViolations: [], decomposition: [], losslessJoin: false, dependencyPreserved: false, anomalies: [], error: error instanceof Error ? error.message : 'Invalid input.' };
+    }
   }, [attributes, dependencyInput]);
   return <div className="lab-workspace additional-lab">
-    <div className="lab-controls grid grid-2"><LabField label="Relation attributes"><input className="input mono" value={attributes} onChange={(event) => setAttributes(event.target.value)} /></LabField><LabField label="Functional dependencies"><textarea className="textarea mono" value={dependencyInput} onChange={(event) => setDependencyInput(event.target.value)} /></LabField></div>
-    <div className="button-row"><button type="button" className="button button-primary button-small" onClick={() => setAnalyzed(true)}>Analyze & decompose</button><button type="button" className="button button-secondary button-small" onClick={() => { setAttributes('StudentID, CourseID, Instructor, Grade'); setDependencyInput('StudentID, CourseID -> Grade\nCourseID -> Instructor'); setAnalyzed(false); }}>Reset university example</button></div>
+    <div className="lab-controls normalization-controls">
+      <LabField label="Relation attributes (comma-separated)"><input className="input mono" value={attributes} onChange={(event) => setAttributes(event.target.value)} /></LabField>
+      <LabField label="Functional dependencies (one per line)"><textarea className="textarea mono" value={dependencyInput} onChange={(event) => setDependencyInput(event.target.value)} /></LabField>
+    </div>
+    <div className="button-row"><button type="button" className="button button-primary button-small" onClick={() => setAnalyzed(true)}>Analyze & decompose</button><button type="button" className="button button-secondary button-small" onClick={() => { setAttributes('StudentID, CourseID, Instructor, Grade'); setDependencyInput('StudentID, CourseID -> Grade\nCourseID -> Instructor'); setAnalyzed(false); }}>Reset example</button></div>
     {result.error && <div className="callout callout-amber" role="alert">{result.error}</div>}
-    {analyzed && !result.error && <div className="lab-output" aria-live="polite"><div className="lab-telemetry"><span><strong>{result.keys.length}</strong> candidate key(s)</span><span><strong>{result.partial.length}</strong> partial dependenc(ies)</span><span><strong>{result.bcnfViolations.length}</strong> BCNF violation(s)</span></div><div><span className="field-label">Candidate keys</span><div className="key-chain">{result.keys.map((key) => <span className="key-chip" key={key.join('')}>{key.join(' + ')}</span>)}</div></div><div><span className="field-label">Progressive decomposition</span><div className="stack">{result.decomposition.map((table, index) => <code className="key-solution" key={index}>{index === 0 ? 'Project ' : 'Keep '}({table})</code>)}</div></div><p className="muted">Anomalies in the original repeated schema: updating Instructor in one row can diverge; a course cannot be recorded without an enrollment; deleting the last enrollment can lose course facts.</p></div>}
-    <LabNote>1NF assumes atomic values. The analyzer checks candidate keys, partial dependencies, and non-superkey determinants; lossless join and dependency preservation still require separate tests.</LabNote>
+    {analyzed && !result.error && <div className="lab-output" aria-live="polite">
+      <div className="lab-telemetry"><span><strong>{result.keys.length}</strong> candidate key{result.keys.length === 1 ? '' : 's'}</span><span><strong>{result.partial.length}</strong> partial dependenc{result.partial.length === 1 ? 'y' : 'ies'}</span><span><strong>{result.bcnfViolations.length}</strong> BCNF violation{result.bcnfViolations.length === 1 ? '' : 's'}</span></div>
+      <div><span className="field-label">Candidate keys</span><div className="key-chain">{result.keys.map((key) => <span className="key-chip" key={key.join('') || 'empty'}>{key.join(' + ') || '∅'}</span>)}</div></div>
+      <div><span className="field-label">BCNF decomposition</span><div className="stack">{result.decomposition.map((table, index) => <code className="key-solution" key={index}>{result.decomposition.length === 1 ? 'Relation' : index === 0 ? 'Project' : 'Keep'} ({table.join(', ')})</code>)}</div></div>
+      <div className="normalization-checks">
+        <div className={`lab-verdict ${result.losslessJoin ? 'is-valid' : 'is-invalid'}`}><span className={`badge ${result.losslessJoin ? 'badge-green' : 'badge-red'}`}>{result.losslessJoin ? 'LOSSLESS JOIN' : 'LOSSLESS JOIN FAILED'}</span><p>{result.losslessJoin ? 'The chase test reconstructs the original relation without spurious rows.' : 'The chase test found a decomposition that can lose or invent rows.'}</p></div>
+        <div className={`lab-verdict ${result.dependencyPreserved ? 'is-valid' : 'is-invalid'}`}><span className={`badge ${result.dependencyPreserved ? 'badge-green' : 'badge-red'}`}>{result.dependencyPreserved ? 'DEPENDENCIES PRESERVED' : 'DEPENDENCIES NOT PRESERVED'}</span><p>{result.dependencyPreserved ? 'The projected relations imply every supplied functional dependency.' : 'At least one supplied dependency cannot be enforced from the projected relations alone.'}</p></div>
+      </div>
+      <div><span className="field-label">Anomalies for this relation</span><ul className="normalization-anomalies">{result.anomalies.map((anomaly) => <li key={anomaly}>{anomaly}</li>)}</ul></div>
+    </div>}
+    <LabNote>1NF assumes atomic values. The analyzer checks candidate keys and non-superkey determinants, then independently tests lossless join and dependency preservation.</LabNote>
   </div>;
 }
 

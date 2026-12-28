@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { datasets, getDataset } from '../data/datasets';
 import { createSqlEngineClient, type SqlEngineClient, type SqlEngineId, type SqlResult, type SqlTable, type SqlWorkerResponse } from '../lib/sqlEngine';
 import { datasetScaleLabels, scaleDatasetSeed, type DatasetScale } from '../lib/datasetScale';
+import ReadablePlan from './ReadablePlan';
 
 const initialDataset = datasets[0];
 const engineLabels: Record<SqlEngineId, string> = { sqlite: 'SQLite WASM', pglite: 'PGlite · PostgreSQL', duckdb: 'DuckDB · OLAP' };
@@ -235,6 +236,7 @@ export default function SqlPlayground() {
 
   const selectedTable = schema.find((table) => table.name === activeTable) ?? schema[0];
   const rowCount = results.reduce((total, result) => total + result.values.length, 0);
+  const lineCount = sql.split('\n').length;
   const pageCount = Math.max(1, Math.ceil(rowCount / pageSize));
   const visiblePage = Math.min(resultPage, pageCount - 1);
   let rowsBeforePage = 0;
@@ -295,7 +297,7 @@ export default function SqlPlayground() {
         </aside>
 
         <section className="workspace-panel">
-          <div className="editor-heading"><div><span className="mono">SQL EDITOR</span><span className="faint"> · Ctrl/⌘ + Enter to run</span></div><span className="badge">{sql.split('\n').length} lines</span></div>
+          <div className="editor-heading"><div><span className="mono">SQL EDITOR</span><span className="faint"> · Ctrl/⌘ + Enter to run</span></div><span className="badge">{lineCount} line{lineCount === 1 ? '' : 's'}</span></div>
           <textarea
             className="textarea sql-editor"
             aria-label="SQL query editor"
@@ -325,7 +327,7 @@ export default function SqlPlayground() {
           </div>
           <div className="results-panel">
             {resultTab === 'plan' ? (
-              plan === null ? <div className="empty-state"><strong>No plan yet</strong><p>Choose Explain plan to generate a native plan with the selected database engine.</p></div> : <div className="table-wrap" role="region" aria-label="Execution plan" tabIndex={0}><pre className="plan-json" tabIndex={0}><code>{typeof plan === 'string' ? plan : JSON.stringify(plan, null, 2)}</code></pre></div>
+              plan === null ? <div className="empty-state"><strong>No plan yet</strong><p>Choose Explain plan to generate a native plan with the selected database engine.</p></div> : <ReadablePlan plan={plan} engine={engine} />
             ) : results.length === 0 ? (
               <div className="empty-state"><strong>No result set yet</strong><p>Run the starter query or write a SELECT statement above.</p></div>
             ) : <>

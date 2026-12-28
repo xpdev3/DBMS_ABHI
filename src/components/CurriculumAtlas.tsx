@@ -15,6 +15,13 @@ export default function CurriculumAtlas() {
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get('track');
     if (requested && tracks.includes(requested as Track)) setTrack(requested as Track);
+    const selectHash = () => {
+      const id = window.location.hash.slice(1);
+      if (modules.some((module) => module.id === id)) setSelectedId(id);
+    };
+    selectHash();
+    window.addEventListener('hashchange', selectHash);
+    return () => window.removeEventListener('hashchange', selectHash);
   }, []);
 
   const filteredModules = useMemo(() => {
@@ -56,6 +63,7 @@ export default function CurriculumAtlas() {
               <Button
                 type="button"
                 key={module.id}
+                id={module.id}
                 variant="ghost"
                 className={`atlas-module-button${visibleSelected?.id === module.id ? ' is-active' : ''}`}
                 onClick={() => setSelectedId(module.id)}
@@ -81,7 +89,11 @@ export default function CurriculumAtlas() {
               <p className="muted">{visibleSelected.description}</p>
               <div className="row wrap" style={{ margin: '20px 0' }}>
                 <span className="badge badge-accent">{visibleSelected.lessons.length} lessons</span>
-                {visibleSelected.prerequisites.length > 0 && <span className="badge">Prerequisites: {visibleSelected.prerequisites.join(', ')}</span>}
+                {visibleSelected.prerequisites.length > 0 && <div className="track-list prerequisite-list"><span className="badge">Prerequisites:</span>{visibleSelected.prerequisites.map((prerequisite) => {
+                  const prerequisiteModule = modules.find((module) => module.id.toLowerCase() === prerequisite.toLowerCase());
+                  const prerequisiteId = prerequisiteModule?.id ?? prerequisite;
+                  return <a className="badge prerequisite-tag" href={`/atlas#${prerequisiteId}`} onClick={() => setSelectedId(prerequisiteId)} key={prerequisite}>{prerequisiteId.toUpperCase()} · {prerequisiteModule?.title ?? prerequisite}</a>;
+                })}</div>}
                 {visibleSelected.prerequisites.length === 0 && <span className="badge badge-green">Start here</span>}
               </div>
               <div className="button-row" style={{ marginBottom: 20 }}><Button asChild size="sm" className="button button-primary button-small"><a href={`/learn/${visibleSelected.id}`}>Open illustrated chapter</a></Button></div>

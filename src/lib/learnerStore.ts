@@ -1,3 +1,5 @@
+import { questions } from '../data/questions';
+
 export interface Attempt {
   questionId: string;
   correct: boolean;
@@ -152,19 +154,29 @@ export interface ModuleLike {
   lessons: { id: string }[];
 }
 
-export function moduleMastery(module: ModuleLike, snapshot: LearnerSnapshot) {
+export function moduleMastery(module: ModuleLike, snapshot: LearnerSnapshot, questionIds?: readonly string[]) {
   const total = Math.max(1, module.lessons.length);
   const completedLessons = module.lessons.filter((lesson) => snapshot.lessonProgress[lesson.id]).length;
   const lessonScore = completedLessons / total;
-  const relevantAttempts = snapshot.attempts.filter((attempt) => attempt.module === module.id || module.lessons.some((lesson) => lesson.id === attempt.lessonId));
-  const assessmentScore = relevantAttempts.length
-    ? relevantAttempts.reduce((sum, attempt) => sum + (attempt.correct ? 1 : 0), 0) / relevantAttempts.length
+  // Coverage is measured against the current question bank, not against the
+  // number of attempts. Repeating one correct answer therefore cannot earn the
+  // full assessment component. The optional argument keeps imports/custom
+  // banks testable while the dashboard uses the authored bank by default.
+  const bankIds = [...new Set(questionIds ?? questions.filter((question) => question.module === module.id).map((question) => question.id))];
+  const bankIdSet = new Set(bankIds);
+  const relevantAttempts = snapshot.attempts.filter((attempt) => attempt.module === module.id || module.lessons.some((lesson) => lesson.id === attempt.lessonId) || bankIdSet.has(attempt.questionId));
+  const scoredAttempts = bankIds.length > 0 ? relevantAttempts.filter((attempt) => bankIdSet.has(attempt.questionId)) : relevantAttempts;
+  const assessmentAccuracy = scoredAttempts.length
+    ? scoredAttempts.reduce((sum, attempt) => sum + (attempt.correct ? 1 : 0), 0) / scoredAttempts.length
     : 0;
+  const coveredQuestions = new Set(scoredAttempts.map((attempt) => attempt.questionId)).size;
+  const assessmentCoverage = bankIds.length > 0 ? coveredQuestions / bankIds.length : 0;
+  const assessmentScore = assessmentAccuracy * assessmentCoverage;
   const labIds = module.lessons.map((lesson) => lesson.id);
   const checkpoints = Object.values(snapshot.labProgress).filter((checkpoint) => labIds.includes(checkpoint.labId) || checkpoint.labId.startsWith(module.id)).length;
   const labScore = Math.min(1, checkpoints / Math.max(1, Math.ceil(total / 2)));
   const score = Math.round((lessonScore * 0.15 + labScore * 0.25 + assessmentScore * 0.6) * 100);
-  return { completedLessons, total: module.lessons.length, score, assessmentAttempts: relevantAttempts.length };
+  return { completedLessons, total: module.lessons.length, score, assessmentAttempts: relevantAttempts.length, assessmentCoverage, assessmentScore, coveredQuestions, questionTotal: bankIds.length };
 }
 
 export function prerequisiteGaps(modules: ModuleLike[], snapshot: LearnerSnapshot) {

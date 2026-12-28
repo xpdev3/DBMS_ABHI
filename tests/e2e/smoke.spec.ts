@@ -154,7 +154,8 @@ test('mobile layout keeps navigation visible and reading content first', async (
     }),
   }));
   expect(navigation.scrollWidth).toBeLessThanOrEqual(navigation.clientWidth);
-  expect(navigation.links).toHaveLength(6);
+  expect(navigation.links).toHaveLength(5);
+  expect(await page.locator('.site-nav a[href="/search"]').count()).toBe(0);
   for (const link of navigation.links) {
     expect(link.left).toBeGreaterThanOrEqual(0);
     expect(link.right).toBeLessThanOrEqual(390);
