@@ -3,6 +3,7 @@ import '../styles/design-system.css';
 import '../styles/workspace.css';
 import '../styles/cinematic.css';
 import '../styles/refinements.css';
+import '../styles/world.css';
 import GlobalSearch from '../components/GlobalSearch';
 
 interface Props {
@@ -30,29 +31,34 @@ const isCurrent = (href: string) => href === '/learn'
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark" data-header-surface="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f5f6fa" />
+    <meta name="theme-color" content="#0b0d12" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="DBMS Universe" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%234f46e5%22/><text x=%2250%22 y=%2268%22 text-anchor=%22middle%22 font-size=%2254%22 font-family=%22monospace%22 fill=%22white%22>D</text></svg>" />
     <title>{pageTitle}</title>
     <script is:inline>
       (() => {
         const saved = localStorage.getItem('dbms-theme');
-        const theme = saved === 'dark' || saved === 'sepia' ? saved : 'light';
+        const theme = saved === 'light' || saved === 'dark' || saved === 'sepia' ? saved : 'dark';
         document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.headerSurface = theme === 'light' || theme === 'sepia' ? 'light' : 'dark';
         const savedReadingFont = localStorage.getItem('dbms-reading-font');
         if (savedReadingFont === 'serif') document.documentElement.dataset.readingFont = 'serif';
-        const preferredDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (!saved && preferredDark) document.documentElement.dataset.theme = 'dark';
       })();
     </script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <header class="site-header">
+    <header class="site-header" data-header-surface="dark">
       <div class="container header-inner">
         <a class="brand" href="/">
           <span class="brand-mark" aria-hidden="true">D/</span>
@@ -64,9 +70,9 @@ const isCurrent = (href: string) => href === '/learn'
         <div class="header-actions">
           <GlobalSearch client:load />
           <button type="button" class="reading-toggle" data-reading-font-toggle aria-label="Toggle serif reading" aria-pressed="false">Serif reading</button>
-          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Theme: Light. Change color theme" title="Cycle light, dark, and sepia themes">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Theme: Dark. Change color theme" title="Cycle dark, light, and sepia themes">
             <span class="theme-dot" aria-hidden="true"></span>
-            <span data-theme-label>Light</span>
+            <span data-theme-label>Dark</span>
           </button>
           <button type="button" class="menu-toggle" data-mobile-menu aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-navigation">
             <span class="menu-toggle-icon" aria-hidden="true">☰</span>
@@ -106,6 +112,11 @@ const isCurrent = (href: string) => href === '/learn'
           <a href="/notes">Notes</a>
           <a href="/reference">Reference archive</a>
         </div>
+        <div class="footer-links pwa-controls" data-pwa-controls>
+          <span data-pwa-status role="status" aria-live="polite">Offline cache ready after the first visit</span>
+          <button type="button" class="text-link" data-pwa-install hidden>Install app</button>
+          <button type="button" class="text-link" data-pwa-refresh hidden>Refresh offline copy</button>
+        </div>
       </div>
     </footer>
     <script is:inline>
@@ -115,12 +126,13 @@ const isCurrent = (href: string) => href === '/learn'
         const themes = ['light', 'dark', 'sepia'];
         const names = { light: 'Light', dark: 'Dark', sepia: 'Sepia' };
         const update = () => {
-          const theme = document.documentElement.dataset.theme || 'light';
-          if (label) label.textContent = names[theme] || 'Light';
-          if (button) button.setAttribute('aria-label', `Theme: ${names[theme] || 'Light'}. Change color theme`);
+          const theme = document.documentElement.dataset.theme || 'dark';
+          if (label) label.textContent = names[theme] || 'Dark';
+          if (button) button.setAttribute('aria-label', `Theme: ${names[theme] || 'Dark'}. Change color theme`);
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0b0d12' : theme === 'sepia' ? '#eee4d3' : '#f4f1ea');
         };
         button?.addEventListener('click', () => {
-          const current = document.documentElement.dataset.theme || 'light';
+          const current = document.documentElement.dataset.theme || 'dark';
           const next = themes[(themes.indexOf(current) + 1) % themes.length];
           document.documentElement.dataset.theme = next;
           localStorage.setItem('dbms-theme', next);
@@ -194,6 +206,59 @@ const isCurrent = (href: string) => href === '/learn'
         window.addEventListener('resize', () => {
           if (window.innerWidth > 1100 && drawer && !drawer.hidden) setDrawer(false);
         });
+      })();
+    </script>
+    <script>
+      import { initSiteChrome } from '../lib/siteChrome';
+      import { registerPwa } from '../lib/pwa';
+      initSiteChrome();
+      registerPwa();
+    </script>
+    <script is:inline>
+      (() => {
+        const status = document.querySelector('[data-pwa-status]');
+        const installButton = document.querySelector('[data-pwa-install]');
+        const refreshButton = document.querySelector('[data-pwa-refresh]');
+        let installPrompt = null;
+        let refreshing = false;
+        const updateStatus = () => {
+          if (!status) return;
+          status.textContent = !navigator.onLine
+            ? 'Offline · using the cached DBMS Universe'
+            : 'Online · offline cache ready after the first visit';
+        };
+        window.addEventListener('online', updateStatus);
+        window.addEventListener('offline', updateStatus);
+        window.addEventListener('dbms:pwa-ready', () => {
+          if (refreshButton) refreshButton.hidden = false;
+          if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(updateStatus);
+        });
+        window.addEventListener('beforeinstallprompt', (event) => {
+          event.preventDefault();
+          installPrompt = event;
+          if (installButton) installButton.hidden = false;
+        });
+        installButton?.addEventListener('click', async () => {
+          if (!installPrompt) return;
+          await installPrompt.prompt();
+          installPrompt = null;
+          installButton.hidden = true;
+        });
+        window.addEventListener('appinstalled', () => { if (installButton) installButton.hidden = true; });
+        refreshButton?.addEventListener('click', async () => {
+          if (refreshing || !('serviceWorker' in navigator)) return;
+          refreshing = true;
+          const registration = await navigator.serviceWorker.getRegistration();
+          if (registration?.waiting) registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+          else await registration?.update();
+          if (status) status.textContent = 'Checking for a fresh offline copy…';
+        });
+        if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!refreshing) return;
+          refreshing = false;
+          window.location.reload();
+        });
+        updateStatus();
       })();
     </script>
   </body>

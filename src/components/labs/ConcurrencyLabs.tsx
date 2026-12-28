@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { analyzeSchedule } from '../../engines/concurrency/scheduleAnalyzer';
+import { simulateLocks, type LockEvent } from '../../engines/concurrency/lockManager';
+import { recoverAries, type AriesRecoveryInput } from '../../engines/recovery/aries';
 import { LabField, LabNote, LabTable, StepControls } from './shared';
 
 type TimelineEvent = { tx: 'T1' | 'T2'; action: string; item?: string; kind: 'read' | 'write' | 'commit' | 'abort' | 'crash' | 'begin' };
@@ -59,39 +61,17 @@ export function IsolationAnomalyLab() {
   </div>;
 }
 
-type LockEvent = { tx: 'T1' | 'T2'; resource?: string; mode?: 'S' | 'X'; commit?: boolean };
 const lockScenarios: Record<string, { label: string; events: LockEvent[] }> = {
   deadlock: { label: 'Railway deadlock', events: [{ tx: 'T1', resource: '12A', mode: 'S' }, { tx: 'T2', resource: '12B', mode: 'S' }, { tx: 'T1', resource: '12B', mode: 'X' }, { tx: 'T2', resource: '12A', mode: 'X' }] },
   ordered: { label: 'Ordered locking', events: [{ tx: 'T1', resource: '12A', mode: 'S' }, { tx: 'T1', resource: '12B', mode: 'X' }, { tx: 'T1', commit: true }, { tx: 'T2', resource: '12B', mode: 'S' }, { tx: 'T2', resource: '12A', mode: 'X' }, { tx: 'T2', commit: true }] },
 };
-
-function simulateLocks(events: LockEvent[], upto: number) {
-  const locks: { tx: string; resource: string; mode: 'S' | 'X' }[] = [];
-  const waits: { tx: string; resource: string; mode: 'S' | 'X' }[] = [];
-  const compatible = (mode: 'S' | 'X', held: 'S' | 'X') => mode === 'S' && held === 'S';
-  for (const event of events.slice(0, upto + 1)) {
-    if (event.commit) { for (let index = locks.length - 1; index >= 0; index -= 1) if (locks[index].tx === event.tx) locks.splice(index, 1); continue; }
-    if (!event.resource || !event.mode) continue;
-    const existing = locks.find((lock) => lock.tx === event.tx && lock.resource === event.resource);
-    const otherLocks = locks.filter((lock) => lock.resource === event.resource && lock.tx !== event.tx);
-    const canAcquire = otherLocks.every((lock) => compatible(event.mode!, lock.mode));
-    if (canAcquire) {
-      if (existing) existing.mode = event.mode; else locks.push({ tx: event.tx, resource: event.resource, mode: event.mode });
-      const waitIndex = waits.findIndex((wait) => wait.tx === event.tx && wait.resource === event.resource);
-      if (waitIndex >= 0) waits.splice(waitIndex, 1);
-    } else if (!waits.some((wait) => wait.tx === event.tx && wait.resource === event.resource)) waits.push({ tx: event.tx, resource: event.resource, mode: event.mode });
-  }
-  const edges = waits.flatMap((wait) => locks.filter((lock) => lock.resource === wait.resource && lock.tx !== wait.tx).map((lock) => `${lock.tx} → ${wait.tx}`));
-  const cycle = edges.some((edge) => { const [from, to] = edge.split(' → '); return edges.some((other) => { const [otherFrom, otherTo] = other.split(' → '); return otherFrom === to && otherTo === from; }); });
-  return { locks, waits, edges, cycle };
-}
 
 export function LockingDeadlockLab() {
   const [scenario, setScenario] = useState('deadlock');
   const [step, setStep] = useState(0);
   const [resolved, setResolved] = useState(false);
   const current = lockScenarios[scenario];
-  const result = useMemo(() => simulateLocks(current.events, step), [current.events, step]);
+  const result = useMemo(() => simulateLocks(current.events, step, resolved ? 'T2' : undefined), [current.events, step, resolved]);
   const activeCycle = result.cycle && !resolved;
   return <div className="lab-workspace additional-lab">
     <LabField label="Schedule"><select className="select" value={scenario} onChange={(event) => { setScenario(event.target.value); setStep(0); setResolved(false); }}>{Object.entries(lockScenarios).map(([id, item]) => <option key={id} value={id}>{item.label}</option>)}</select></LabField>
@@ -123,31 +103,78 @@ export function MvccLab() {
 }
 
 type RecoveryPhase = 'ANALYSIS' | 'REDO' | 'UNDO' | 'COMPLETE';
-const recoveryScenarios: Record<string, { label: string; committed: boolean; flushed: string[] }> = {
-  'bank-crash': { label: 'Bank transfer crashes before commit', committed: false, flushed: ['A'] },
-  'committed-lost': { label: 'Committed transfer loses data pages', committed: true, flushed: [] },
-  'undo-crash': { label: 'Crash during undo', committed: false, flushed: ['A', 'B'] },
+
+const recoveryUpdates = [
+  { lsn: 1, type: 'UPDATE' as const, tx: 'T1', page: 'A', before: 1000, after: 900 },
+  { lsn: 2, type: 'UPDATE' as const, tx: 'T1', page: 'B', before: 500, after: 600 },
+];
+const recoveryScenarios: Record<string, { label: string; committed: boolean; input: AriesRecoveryInput }> = {
+  'bank-crash': {
+    label: 'Bank transfer crashes before commit', committed: false,
+    input: { pages: { A: 900, B: 500 }, pageLsns: { A: 1 }, log: recoveryUpdates },
+  },
+  'committed-lost': {
+    label: 'Committed transfer loses data pages', committed: true,
+    input: { pages: { A: 1000, B: 500 }, pageLsns: {}, log: [...recoveryUpdates, { lsn: 3, type: 'COMMIT' as const, tx: 'T1' }] },
+  },
+  'undo-crash': {
+    label: 'Crash during undo', committed: false,
+    input: { pages: { A: 900, B: 600 }, pageLsns: { A: 1, B: 2 }, log: recoveryUpdates },
+  },
 };
 
 export function AriesRecoveryLab() {
   const [scenario, setScenario] = useState('bank-crash');
   const [phaseIndex, setPhaseIndex] = useState(0);
+  const [injectCrash, setInjectCrash] = useState(false);
+  const [resumeInput, setResumeInput] = useState<AriesRecoveryInput | null>(null);
   const phases: RecoveryPhase[] = ['ANALYSIS', 'REDO', 'UNDO', 'COMPLETE'];
   const phase = phases[phaseIndex];
   const current = recoveryScenarios[scenario];
-  const log = [
-    { lsn: '1', type: 'UPDATE', tx: 'T1', page: 'A', value: '900' },
-    { lsn: '2', type: 'UPDATE', tx: 'T1', page: 'B', value: '600' },
-    ...(current.committed ? [{ lsn: '3', type: 'COMMIT', tx: 'T1', page: '—', value: 'durable' }] : []),
-  ];
-  const balances = phaseIndex === 0 ? { A: 1000, B: 500 } : phaseIndex === 1 ? { A: 900, B: 600 } : current.committed ? { A: 900, B: 600 } : { A: 1000, B: 500 };
+  const recovery = useMemo(() => recoverAries(resumeInput ?? {
+    ...current.input,
+    ...(injectCrash ? { crashAfterWrites: 1 } : {}),
+  }), [current, injectCrash, resumeInput]);
+  // A crash can leave only a subset of redo/undo writes durable. Do not present
+  // those partial values as final balances; the resumable disk state is still
+  // available to the Resume action and the log table.
+  const balances = recovery.crashed ? {} : phaseIndex === 0 ? current.input.pages : phaseIndex === 1 ? recovery.redoPages : recovery.diskPages;
+  const logRows = recovery.log.map((record) => ({
+    lsn: String(record.lsn),
+    type: record.type,
+    tx: record.tx,
+    page: record.page ?? '—',
+    value: record.type === 'COMMIT' ? 'durable' : record.type === 'ABORT' ? 'rollback' : String(record.after ?? record.before ?? '—'),
+  }));
+  const flushed = Object.keys(recovery.analysis.pageLsns ?? {});
+  const resume = () => {
+    setResumeInput({ pages: recovery.diskPages, pageLsns: recovery.pageLsns, log: recovery.log });
+    setInjectCrash(false);
+    setPhaseIndex(3);
+  };
+  const reset = () => {
+    setResumeInput(null);
+    setInjectCrash(false);
+    setPhaseIndex(0);
+  };
+  const phaseDescription = recovery.crashed
+    ? `Recovery stopped after ${recovery.redo.length + recovery.undo.length} page write(s) in this attempt. Resume from the returned disk and WAL state; final balances are not claimed yet.`
+    : phase === 'ANALYSIS'
+      ? `Winners: ${recovery.analysis.winners.join(', ') || 'none'}; losers: ${recovery.analysis.losers.join(', ') || 'none'}; flushed page LSNs: ${flushed.length ? flushed.join(', ') : 'none'}.`
+      : phase === 'REDO'
+      ? `${recovery.redo.length} page write(s) repeated in this attempt. Redo includes uncommitted changes when their page LSN is behind.`
+      : phase === 'UNDO'
+        ? `${recovery.undo.length} CLR(s) written in this attempt; the durable log now contains ${recovery.log.filter((record) => record.type === 'CLR').length} compensation record(s).`
+        : current.committed ? 'Final balances A=900, B=600: committed work survived.' : 'Final balances A=1000, B=500: the incomplete transfer was undone.';
   return <div className="lab-workspace additional-lab">
-    <LabField label="Crash scenario"><select className="select" value={scenario} onChange={(event) => { setScenario(event.target.value); setPhaseIndex(0); }}>{Object.entries(recoveryScenarios).map(([id, item]) => <option key={id} value={id}>{item.label}</option>)}</select></LabField>
+    <LabField label="Crash scenario"><select className="select" value={scenario} onChange={(event) => { setScenario(event.target.value); setPhaseIndex(0); setInjectCrash(false); setResumeInput(null); }}>{Object.entries(recoveryScenarios).map(([id, item]) => <option key={id} value={id}>{item.label}</option>)}</select></LabField>
     <div className="recovery-phases">{phases.map((item, index) => <button type="button" key={item} className={index === phaseIndex ? 'is-active' : index < phaseIndex ? 'is-past' : ''} onClick={() => setPhaseIndex(index)}><span>{index + 1}</span><strong>{item}</strong></button>)}</div>
-    <StepControls step={phaseIndex} count={phases.length} onChange={setPhaseIndex} onReset={() => setPhaseIndex(0)} label="phase" />
-    <LabTable columns={['lsn', 'type', 'tx', 'page', 'value']} rows={log} />
-    <div className="lab-verdict is-valid"><span className="badge badge-green">{phase}</span><p>{phase === 'ANALYSIS' ? `T1 is ${current.committed ? 'committed (winner)' : 'active at crash (loser)'}; flushed pages: ${current.flushed.join(', ') || 'none'}.` : phase === 'REDO' ? 'Redo repeats history for pages that need it, including uncommitted changes when required.' : phase === 'UNDO' ? 'Undo rolls back T1 and writes a compensation log record (CLR) so a second crash cannot repeat undo.' : current.committed ? 'Final balances A=900, B=600: committed work survived.' : 'Final balances A=1000, B=500: the incomplete transfer was undone.'}</p></div>
-    <div className="lab-telemetry"><span><strong>A</strong> {balances.A}</span><span><strong>B</strong> {balances.B}</span><span><strong>WAL</strong> log before data page</span></div>
-    <LabNote>ARIES-style teaching sequence: analysis reconstructs state, redo repeats history, and undo removes loser transactions with CLRs. Real engines add checkpoints and more detailed recovery tables.</LabNote>
+    <StepControls step={phaseIndex} count={phases.length} onChange={setPhaseIndex} onReset={reset} label="phase" />
+    <div className="button-row"><button type="button" className="button button-secondary button-small" onClick={() => { setResumeInput(null); setInjectCrash(true); setPhaseIndex(3); }}>Inject crash after one write</button>{recovery.crashed && <button type="button" className="button button-primary button-small" onClick={resume}>Resume recovery</button>}<button type="button" className="button button-secondary button-small" onClick={reset}>Reset recovery</button></div>
+    {recovery.crashed && <div className="callout callout-amber" role="alert"><p>Recovery stopped after one page write. The returned disk state and WAL include any CLR already written; resume to continue without repeating it.</p></div>}
+    <LabTable columns={['lsn', 'type', 'tx', 'page', 'value']} rows={logRows} />
+    <div className={`lab-verdict ${recovery.crashed ? 'is-invalid' : 'is-valid'}`}><span className={`badge ${recovery.crashed ? 'badge-red' : 'badge-green'}`}>{recovery.crashed ? 'CRASHED' : phase}</span><p>{phaseDescription}</p></div>
+    <div className="lab-telemetry"><span><strong>A</strong> {balances.A ?? '—'}</span><span><strong>B</strong> {balances.B ?? '—'}</span><span><strong>WAL</strong> log before data page</span><span><strong>{recovery.complete ? 'COMPLETE' : 'RESUMABLE'}</strong> recovery state</span></div>
+    <LabNote>ARIES-style deterministic kernel: analysis reconstructs winners and losers, redo repeats history, and undo writes CLRs. Injecting a crash returns a resumable disk/log state; real engines add checkpoints and detailed recovery tables.</LabNote>
   </div>;
 }

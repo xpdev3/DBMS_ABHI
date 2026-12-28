@@ -17,6 +17,13 @@ describe('view serializability with blind writes', () => {
     expect(result.equivalentSerialOrders).toEqual([]);
   });
 
+  it('preserves read-from relations across multiple reads and blind writes', () => {
+    const schedule = 'W1(A), R2(A), R2(B), W2(B), W1(A), C1, C2';
+    const result = analyzeViewSerializability(schedule);
+    expect(result.viewSerializable).toBe(true);
+    expect(result.equivalentSerialOrders).toContainEqual(['T1', 'T2']);
+  });
+
   it('explains when a complete committed schedule is required', () => {
     const result = analyzeViewSerializability('W1(A), R2(A)');
     expect(result.viewSerializable).toBe(false);

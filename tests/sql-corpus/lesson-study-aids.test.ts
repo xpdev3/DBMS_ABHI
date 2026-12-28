@@ -39,4 +39,32 @@ describe('lesson study aids', () => {
       database.close();
     }
   });
+
+  it('returns the rows described by the corrected teaching scenarios', () => {
+    const university = openDataset('university_db');
+    try {
+      const division = university.exec(lessonStudyAids['m04-l03'].sql.query);
+      expect(division[0].values.map((row) => row[0]).sort()).toEqual([1, 2]);
+      const courses = university.exec(lessonStudyAids['m07-l02'].sql.query);
+      expect(courses[0].values).toHaveLength(3);
+    } finally {
+      university.close();
+    }
+
+    const atlasmart = openDataset('atlasmart_db');
+    try {
+      const products = atlasmart.exec(lessonStudyAids['m01-l01'].sql.query);
+      expect(products[0].values.map((row) => row[0])).toEqual(['Database Internals Guide', 'SQL Mastery Workbook']);
+      const joins = atlasmart.exec(lessonStudyAids['m05-l04'].sql.query);
+      expect(joins[0].values).toHaveLength(6);
+      expect(joins[0].values).toContainEqual(['UltraLite Air', null]);
+      const grouped = atlasmart.exec(lessonStudyAids['m05-l05'].sql.query);
+      expect(grouped[0].values).toContainEqual(['TOTAL', 4]);
+      const repeatedCity = atlasmart.exec(lessonStudyAids['m07-l01'].sql.query);
+      expect(repeatedCity[0].values).toHaveLength(4);
+      expect(repeatedCity[0].values.filter((row) => row[2] === 'Delhi')).toHaveLength(2);
+    } finally {
+      atlasmart.close();
+    }
+  });
 });

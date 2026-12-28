@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { datasets, getDataset } from '../data/datasets';
 import { createSqlEngineClient, type SqlEngineClient, type SqlEngineId, type SqlResult, type SqlTable, type SqlWorkerResponse } from '../lib/sqlEngine';
+import type { SqlSessionOptions } from '../lib/sqlWorker';
 import { datasetScaleLabels, scaleDatasetSeed, type DatasetScale } from '../lib/datasetScale';
 import ReadablePlan from './ReadablePlan';
 
 const initialDataset = datasets[0];
 const engineLabels: Record<SqlEngineId, string> = { sqlite: 'SQLite WASM', pglite: 'PGlite · PostgreSQL', duckdb: 'DuckDB · OLAP' };
+const storageLabels: Record<SqlEngineId, string> = { sqlite: 'OPFS', pglite: 'IndexedDB', duckdb: 'OPFS' };
+const engineShortLabels: Record<SqlEngineId, string> = { sqlite: 'SQLite', pglite: 'PGlite', duckdb: 'DuckDB' };
 const pageSize = 200;
 
 function displayValue(value: unknown) {
@@ -40,6 +43,8 @@ export default function SqlPlayground() {
   const [slug, setSlug] = useState(initialDataset.slug);
   const [scale, setScale] = useState<DatasetScale>('1k');
   const [engine, setEngine] = useState<SqlEngineId>('sqlite');
+  const [persistent, setPersistent] = useState(false);
+  const [persistenceMessage, setPersistenceMessage] = useState('');
   const dataset = getDataset(slug) ?? initialDataset;
   const [sql, setSql] = useState(initialDataset.defaultQuery);
   const [status, setStatus] = useState('loading');
@@ -55,6 +60,7 @@ export default function SqlPlayground() {
   const [notice, setNotice] = useState('');
   const clientRef = useRef<SqlEngineClient | null>(null);
   const seedRef = useRef('');
+  const loadOptionsRef = useRef<SqlSessionOptions>({});
   const generationRef = useRef(0);
 
   const getClient = useCallback((nextEngine: SqlEngineId) => {
@@ -65,7 +71,7 @@ export default function SqlPlayground() {
     return clientRef.current;
   }, []);
 
-  const loadDataset = useCallback(async (nextSlug: string, nextEngine: SqlEngineId, nextScale: DatasetScale) => {
+  const loadDataset = useCallback(async (nextSlug: string, nextEngine: SqlEngineId, nextScale: DatasetScale, nextPersistent = false, reset = false) => {
     const nextDataset = getDataset(nextSlug) ?? initialDataset;
     const generation = ++generationRef.current;
     const client = getClient(nextEngine);
@@ -79,6 +85,7 @@ export default function SqlPlayground() {
     setSchema([]);
     setActiveTable('');
     setRunning(false);
+    setPersistenceMessage('');
     try {
       const response = await fetch(`/datasets/${nextSlug}.sql`);
       if (!response.ok) throw new Error(`Could not load ${nextSlug}.sql (${response.status}).`);
@@ -86,13 +93,25 @@ export default function SqlPlayground() {
       const seed = scaleDatasetSeed(nextSlug, authoredSeed, nextScale);
       if (generation !== generationRef.current) return;
       seedRef.current = seed;
-      const loaded = await client.load(seed);
+      const options: SqlSessionOptions = { persistent: nextPersistent, dataset: nextSlug, scale: nextScale, reset };
+      loadOptionsRef.current = options;
+      const loaded = await client.load(seed, options);
       if (generation !== generationRef.current) return;
+      loadOptionsRef.current = { ...options, reset: false };
       setSchema(loaded.schema ?? []);
       setActiveTable(loaded.schema?.[0]?.name ?? '');
       setSql(nextDataset.defaultQuery);
       setStatus('ready');
       setMessage(`${nextDataset.name} is ready in ${engineLabels[nextEngine]} · ${datasetScaleLabels[nextScale]}. Run the query or write your own SQL.`);
+      if (nextPersistent) {
+        const engineName = engineShortLabels[nextEngine];
+        const storageName = storageLabels[nextEngine];
+        setPersistenceMessage(loaded.persistence?.error
+          ? `${storageName} could not be used: ${loaded.persistence.error} This session remains in memory.`
+          : loaded.persistence?.mode === 'opfs' || loaded.persistence?.mode === 'idb'
+            ? `${engineName} session ${loaded.persistence.restored ? 'restored from' : 'saved to'} ${storageName}${reset ? ' · saved session reset' : ''}.`
+            : `${storageName} is unavailable; using an in-memory ${engineName} session.`);
+      }
     } catch (error) {
       if (generation !== generationRef.current) return;
       setResults([]);
@@ -109,21 +128,22 @@ export default function SqlPlayground() {
     if (requestedEngine && ['sqlite', 'pglite', 'duckdb'].includes(requestedEngine)) setEngine(requestedEngine);
     const requestedScale = new URLSearchParams(window.location.search).get('scale') as DatasetScale | null;
     if (requestedScale && ['teaching', '1k', '10k'].includes(requestedScale)) setScale(requestedScale);
+    setPersistent(localStorage.getItem('dbms-sql-persistent') === 'true');
   }, []);
 
   useEffect(() => {
-    void loadDataset(slug, engine, scale);
+    void loadDataset(slug, engine, scale, persistent);
     return () => {
       generationRef.current += 1;
       clientRef.current?.dispose();
     };
-  }, [slug, engine, scale, loadDataset]);
+  }, [slug, engine, scale, persistent, loadDataset]);
 
   const prepareClient = useCallback(() => {
     const client = getClient(engine);
     if (!client.hasDatabase) {
       if (!seedRef.current) throw new Error('Load a dataset before running a query.');
-      return client.load(seedRef.current).then(() => client);
+      return client.load(seedRef.current, loadOptionsRef.current).then(() => client);
     }
     return Promise.resolve(client);
   }, [engine, getClient]);
@@ -148,6 +168,8 @@ export default function SqlPlayground() {
       const nextResults = response.results ?? [];
       setResults(nextResults);
       setSchema(response.schema ?? []);
+      if (response.persistence?.error) setPersistenceMessage(`${storageLabels[engine]} save failed: ${response.persistence.error} The query result is still available in memory.`);
+      else if (response.persistence?.mode === 'opfs' || response.persistence?.mode === 'idb') setPersistenceMessage(`${engineShortLabels[engine]} changes saved to ${storageLabels[engine]}.`);
       setHistory((previous) => [sql, ...previous.filter((item) => item !== sql)].slice(0, 8));
       const rowCount = nextResults.reduce((total, result) => total + result.values.length, 0);
       setMessage(nextResults.length > 0
@@ -198,7 +220,15 @@ export default function SqlPlayground() {
   const reset = () => {
     setHistory([]);
     setNotice('');
-    void loadDataset(slug, engine, scale);
+    void loadDataset(slug, engine, scale, persistent, true);
+  };
+
+  const changePersistence = (nextPersistent: boolean) => {
+    setPersistent(nextPersistent);
+    localStorage.setItem('dbms-sql-persistent', String(nextPersistent));
+    setNotice(nextPersistent
+      ? `${storageLabels[engine]} persistence enabled for ${engineShortLabels[engine]}. The next load restores this dataset and scale; Reset deletes that saved session.`
+      : `${storageLabels[engine]} persistence disabled for new ${engineShortLabels[engine]} sessions. Existing saved data is left untouched.`);
   };
 
   const changeEngine = (nextEngine: SqlEngineId) => {
@@ -246,6 +276,7 @@ export default function SqlPlayground() {
     rowsBeforePage += result.values.length;
     return { ...result, values: result.values.slice(start, end) };
   }).filter((result) => result.values.length > 0 || results.length === 1);
+  const persistenceLabel = `Save ${engineShortLabels[engine]} session in ${storageLabels[engine]}`;
 
   return (
     <div className="stack" style={{ gap: 18 }}>
@@ -268,6 +299,15 @@ export default function SqlPlayground() {
             {(Object.keys(engineLabels) as SqlEngineId[]).map((item) => <option value={item} key={item}>{engineLabels[item]}</option>)}
           </select>
         </label>
+        <label className="checkbox-label playground-persistence">
+          <input
+            type="checkbox"
+            checked={persistent}
+            disabled={running || status === 'loading'}
+            onChange={(event) => changePersistence(event.target.checked)}
+          />
+          {persistenceLabel}
+        </label>
         <div className="row wrap">
           <span className="badge badge-green">{engineLabels[engine]}</span>
           <span className="badge">Web Worker · 5s guard</span>
@@ -280,6 +320,7 @@ export default function SqlPlayground() {
       </div>
 
       {notice && <div className="callout callout-green" role="status">{notice}</div>}
+      {persistenceMessage && <div className={`callout ${persistenceMessage.includes('failed') || persistenceMessage.includes('unavailable') || persistenceMessage.includes('could not') ? 'callout-amber' : 'callout-green'}`} role="status">{persistenceMessage}</div>}
 
       <div className="playground-layout">
         <aside className="schema-panel" aria-label="Database schema">
@@ -293,7 +334,7 @@ export default function SqlPlayground() {
               {selectedTable.columns.map((column) => <div className="schema-column" key={column.name}><code>{column.name}</code><span>{column.type}</span>{column.primaryKey && <span className="badge badge-accent">PK</span>}{column.notNull && <span className="faint">NOT NULL</span>}</div>)}
             </div>
           ) : <div className="empty-state">Schema will appear when the dataset is ready.</div>}
-          <div className="schema-footer"><span className="badge">Worker session</span><p>Reset restores the original data. Export your SQL before leaving this session.</p></div>
+          <div className="schema-footer"><span className="badge">{persistent ? `${storageLabels[engine]} · opt-in` : 'Worker session · in-memory'}</span><p>{persistent ? `Changes autosave to ${storageLabels[engine]} when storage is available. Reset restores the original dataset and clears this saved session.` : 'Reset restores the original data. Export your SQL before leaving this session.'}</p></div>
         </aside>
 
         <section className="workspace-panel">
@@ -346,7 +387,7 @@ export default function SqlPlayground() {
         <div className="card card-pad"><span className="eyebrow">About this dataset</span><h3 style={{ marginTop: 10 }}>{dataset.name}</h3><p className="muted">{dataset.description}</p><div className="track-list"><span className="badge badge-accent">{datasetScaleLabels[scale]}</span>{dataset.tables.map((table) => <span className="badge" key={table}>{table}</span>)}</div></div>
         <div className="card card-pad"><div className="row-between"><span className="eyebrow">Query history</span><span className="faint">This session</span></div>{history.length === 0 ? <p className="muted" style={{ marginTop: 12 }}>Your recent queries will appear here.</p> : <div className="query-history">{history.map((item, index) => <button type="button" key={`${index}-${item}`} onClick={() => setSql(item)}><code>{item.split('\n')[0]}</code><span>↗</span></button>)}</div>}</div>
       </div>
-      <p className="faint" style={{ fontSize: 12 }}>Engines run locally in dedicated browser workers. This workspace uses resettable in-memory sessions; it does not send queries to a server. Large results are paged to keep the browser responsive.</p>
+      <p className="faint" style={{ fontSize: 12 }}>Engines run locally in dedicated browser workers and never send queries to a server. SQLite and DuckDB optionally persist to OPFS; PGlite optionally persists to IndexedDB. Each dataset and scale has an isolated saved session, and Reset clears only that session. Separate open tabs can overwrite one another’s last saved image; use one writer per session. Large results are paged to keep the browser responsive.</p>
     </div>
   );
 }

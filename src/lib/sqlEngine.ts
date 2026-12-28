@@ -1,11 +1,11 @@
-import { SqlWorkerClient, type SqlResult, type SqlTable, type SqlWorkerResponse } from './sqlWorker';
+import { SqlWorkerClient, type SqlResult, type SqlSessionOptions, type SqlTable, type SqlWorkerResponse } from './sqlWorker';
 
 export type SqlEngineId = 'sqlite' | 'pglite' | 'duckdb';
 
 export interface SqlEngineClient {
   readonly engine: SqlEngineId;
   hasDatabase: boolean;
-  load(seed: string): Promise<SqlWorkerResponse>;
+  load(seed: string, options?: SqlSessionOptions): Promise<SqlWorkerResponse>;
   query(sql: string): Promise<SqlWorkerResponse>;
   explain?(sql: string): Promise<SqlWorkerResponse>;
   dispose(): void;
@@ -35,8 +35,8 @@ export class WorkerSqlEngineClient implements SqlEngineClient {
     this.engine = engine;
   }
 
-  async load(seed: string): Promise<SqlWorkerResponse> {
-    const response = await this.request('load', { seed }, 30_000);
+  async load(seed: string, options: SqlSessionOptions = {}): Promise<SqlWorkerResponse> {
+    const response = await this.request('load', { seed, ...options }, 30_000);
     if (!response.ok) throw new Error(response.error || `Could not load the ${this.engine} dataset.`);
     this.hasDatabase = true;
     return response;

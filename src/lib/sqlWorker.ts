@@ -25,6 +25,21 @@ export interface BenchmarkResult {
   plan: SqlResult[];
 }
 
+export interface SqlSessionOptions {
+  persistent?: boolean;
+  dataset?: string;
+  scale?: string;
+  reset?: boolean;
+}
+
+export interface SqlPersistenceStatus {
+  mode: 'memory' | 'opfs' | 'idb';
+  supported: boolean;
+  restored: boolean;
+  saved: boolean;
+  error?: string;
+}
+
 export interface SqlWorkerResponse {
   id: number;
   ok: boolean;
@@ -34,6 +49,7 @@ export interface SqlWorkerResponse {
   rowsModified?: number;
   plan?: unknown;
   benchmark?: BenchmarkResult;
+  persistence?: SqlPersistenceStatus;
 }
 
 interface PendingRequest {
@@ -50,8 +66,8 @@ export class SqlWorkerClient {
   private pending = new Map<number, PendingRequest>();
   hasDatabase = false;
 
-  async load(seed: string): Promise<SqlWorkerResponse> {
-    const response = await this.request('load', { seed }, 30_000);
+  async load(seed: string, options: SqlSessionOptions = {}): Promise<SqlWorkerResponse> {
+    const response = await this.request('load', { seed, ...options }, 30_000);
     if (!response.ok) throw new Error(response.error || 'Could not load the dataset.');
     this.hasDatabase = true;
     return response;

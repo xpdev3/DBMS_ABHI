@@ -29,6 +29,11 @@ describe('teaching laboratory engines', () => {
   it('models quorum overlap, resharding, and partition majorities', () => {
     expect(analyzeQuorum({ n: 3, r: 2, w: 2, synchronous: false }).overlap).toBe(true);
     expect(estimateResharding(3, 4)).toMatchObject({ moduloMovedPercent: 75, consistentMovedPercent: 25 });
+    expect(estimateResharding(3, 5)).toMatchObject({ moduloMovedPercent: 80, consistentMovedPercent: 40 });
+    expect(estimateResharding(4, 6)).toMatchObject({ moduloMovedPercent: 66.7, consistentMovedPercent: 33.3 });
+    expect(analyzeQuorum({ n: 3, r: 1, w: 1, synchronous: true }).readYourWrites).toBe(false);
+    expect(analyzeQuorum({ n: 3, r: 2, w: 2, synchronous: true }).readYourWrites).toBe(true);
+    expect(analyzeQuorum({ n: 3, r: 4, w: 2, synchronous: true }).valid).toBe(false);
     expect(analyzePartition(5, 2)).toMatchObject({ majority: 3, canElect: true });
     expect(analyzePartition(4, 2).canElect).toBe(false);
   });

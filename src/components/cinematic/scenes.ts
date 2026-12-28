@@ -1,3 +1,6 @@
+import { allLessons, getModule } from '../../data/curriculum';
+import { lessonGuides } from '../../data/guides';
+
 export type CinematicSceneKind =
   | 'architecture'
   | 'indexing'
@@ -143,6 +146,54 @@ const chapterByLesson: Record<string, CinematicSceneDefinition> = {
   'm14-l01': homepageScenes[5],
 };
 
+const moduleSceneKinds: Record<string, CinematicSceneKind> = {
+  m01: 'architecture',
+  m02: 'normalization',
+  m03: 'sql',
+  m04: 'sql',
+  m05: 'sql',
+  m06: 'sql',
+  m07: 'normalization',
+  m08: 'architecture',
+  m09: 'indexing',
+  m10: 'sql',
+  m11: 'transactions',
+  m12: 'transactions',
+  m13: 'distributed',
+  m14: 'distributed',
+};
+
+/**
+ * The six curated scenes above remain animated. Other lessons get a small,
+ * lesson-specific static plate derived from their authored guide, without
+ * changing the guide or adding another long scroll sequence to the page.
+ */
 export function getChapterScene(lessonId: string): CinematicSceneDefinition | undefined {
-  return chapterByLesson[lessonId];
+  const curated = chapterByLesson[lessonId];
+  if (curated) return curated;
+  const lesson = allLessons.find((item) => item.id === lessonId);
+  if (!lesson) return undefined;
+  const module = getModule(lesson.module)!;
+  const guide = lessonGuides[lesson.id];
+  return {
+    id: `lesson-${lesson.id}`,
+    kind: moduleSceneKinds[module.id],
+    chapter: `CHAPTER ${String(module.number).padStart(2, '0')} · ${module.title}`,
+    eyebrow: `LESSON PLATE · ${lesson.id.toUpperCase()}`,
+    title: lesson.title,
+    summary: guide.summary,
+    diagramTitle: `${lesson.title} · visual reasoning`,
+    diagramDescription: `${guide.idea} ${guide.analogy.text}`,
+    steps: [
+      { title: 'Read the scenario', detail: guide.hook },
+      { title: 'Trace the mechanism', detail: guide.idea },
+      { title: 'Verify the result', detail: guide.solved.answer },
+    ],
+    href: guide.labId ? `/labs/${guide.labId}` : `/practice?module=${module.id}&lesson=${lesson.id}`,
+    linkLabel: guide.labId ? 'Open the related laboratory' : 'Practice this lesson',
+  };
+}
+
+export function isGeneratedLessonScene(scene: CinematicSceneDefinition): boolean {
+  return scene.id.startsWith('lesson-');
 }

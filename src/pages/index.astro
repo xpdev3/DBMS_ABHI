@@ -1,41 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ModuleCard from '../components/ModuleCard.astro';
+import QueryJourney from '../components/cinematic/QueryJourney';
 import { modules, allLessons, trackLabels } from '../data/curriculum';
 import { labs } from '../data/labs';
 import { datasets } from '../data/datasets';
-import { CinematicAtlas } from '../components/cinematic/CinematicPlate';
 
 const tracks = Object.entries(trackLabels);
 ---
 
 <BaseLayout>
-  <section class="home-hero">
-    <div class="container home-hero-grid">
-      <div>
-        <span class="eyebrow">An interactive textbook for databases</span>
-        <h1 class="home-title">Learn the database <span>beneath</span> the query.</h1>
-        <p class="home-lead">Go beyond syntax. Follow storage, indexes, transactions, and distributed systems through connected lessons, visual laboratories, and real SQL—all in your browser.</p>
-        <div class="button-row home-actions">
-          <a class="button button-primary" href="/learn">Explore the chapters <span aria-hidden="true">→</span></a>
-          <a class="button button-secondary" href="/playground">Open SQL playground</a>
-        </div>
-        <div class="home-note"><span class="badge badge-green">Offline-first</span><span>No account. No setup. Just curiosity.</span></div>
-      </div>
-      <div class="home-orbit" aria-label="A query moving through a database">
-        <div class="orbit-query">SELECT name, price<br />FROM products<br />WHERE price &lt; 500<br />ORDER BY price;</div>
-        <div class="orbit-core" aria-hidden="true" />
-        <span class="orbit-node">PARSE &amp; BIND</span>
-        <span class="orbit-node">OPTIMIZE</span>
-        <span class="orbit-node">READ PAGES</span>
-        <span class="orbit-caption">ONE STATEMENT · MANY BOUNDARIES</span>
-      </div>
-    </div>
-  </section>
+  <QueryJourney client:load />
 
-  <section class="container curriculum-quick" aria-labelledby="curriculum-quick-title">
+  <section class="container curriculum-quick home-curriculum-entry" aria-labelledby="curriculum-quick-title" data-surface="reading">
     <div class="curriculum-quick-heading">
-      <div><span class="eyebrow">Quick chapter access</span><h2 id="curriculum-quick-title">Choose a chapter and begin.</h2></div>
+      <div><span class="eyebrow">Chapter entry</span><h2 id="curriculum-quick-title">Choose a chapter and begin.</h2></div>
       <a class="text-link" href="/learn">Browse all 14 chapters & 79 lessons →</a>
     </div>
     <div class="curriculum-quick-grid">
@@ -49,7 +28,7 @@ const tracks = Object.entries(trackLabels);
     </div>
   </section>
 
-  <div class="container">
+  <div class="container" data-surface="reading">
     <div class="stats" aria-label="Platform statistics">
       <div class="stat"><span class="stat-value">{modules.length}</span><span class="stat-label">curriculum modules</span></div>
       <div class="stat"><span class="stat-value">{allLessons.length}</span><span class="stat-label">guided lessons</span></div>
@@ -58,9 +37,7 @@ const tracks = Object.entries(trackLabels);
     </div>
   </div>
 
-  <CinematicAtlas client:visible />
-
-  <section class="page-section">
+  <section class="page-section" data-surface="reading">
     <div class="container">
       <div class="section-heading">
         <div><span class="eyebrow">Choose your path</span><h2>One knowledge graph. Four ways in.</h2></div>
@@ -83,7 +60,7 @@ const tracks = Object.entries(trackLabels);
     </div>
   </section>
 
-  <section class="page-section home-curriculum">
+  <section class="page-section home-curriculum" data-surface="reading">
     <div class="container">
       <div class="section-heading">
         <div><span class="eyebrow">The curriculum atlas</span><h2>From your first table to a distributed system.</h2></div>
@@ -96,7 +73,7 @@ const tracks = Object.entries(trackLabels);
     </div>
   </section>
 
-  <section class="page-section">
+  <section class="page-section" data-surface="reading">
     <div class="container">
       <div class="home-lab-band">
         <div><span class="eyebrow">Learn by doing</span><h2>A query is only the beginning.</h2><p class="muted">Run SQL against realistic datasets, inspect a plan, or step through a crash recovery log. The laboratory is part of the lesson.</p></div>

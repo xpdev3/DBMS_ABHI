@@ -24,9 +24,13 @@ The shared header groups search, reading, and theme controls and switches to an 
 
 ### SQL execution
 
-`src/components/SqlPlayground.tsx` loads a seed file from `public/datasets` and sends it to `public/sql/sql.worker.js`. The worker initializes SQLite through `sql.js` WASM and executes queries off the main thread. `src/lib/sqlWorker.ts` provides request IDs, response handling, disposal, and a five-second timeout.
+`src/components/SqlPlayground.tsx` loads a seed file from `public/datasets` and sends it to the selected engine’s dedicated worker. SQLite uses `public/sql/sql.worker.js` and `sql.js` WASM; lazy PGlite and DuckDB-Wasm workers provide native query and plan execution. `src/lib/sqlWorker.ts` and `src/lib/sqlEngine.ts` provide request IDs, response handling, disposal, and timeout guards.
 
-The default workspace is intentionally in-memory. SQLite runs through the worker, while the engine layer also supports lazy PGlite and DuckDB-Wasm execution and native plan/benchmark laboratories. OPFS persistence, a service-worker/PWA cache, and cross-tab locking remain later-phase blueprint items. A timeout disposes the worker; the next query reloads the seed before retrying.
+The default workspace is resettable and in-memory, with opt-in durable sessions isolated by engine, dataset, and scale. SQLite restores an OPFS image, saves after mutating statements, keeps a previous-image fallback, and uses Web Locks for individual file operations where available. PGlite uses its IndexedDB-backed `idb://` data directory with explicit flushing. DuckDB opens an `opfs://` database and flushes its database/WAL files after execution. Reset deletes only the selected saved session. If durable storage is unavailable or fails, the worker reports the problem and keeps a usable in-memory teaching session. A timeout disposes the worker; the next query reloads with the same persistence options before retrying. Separate tabs remain last-writer-wins rather than a multi-connection transaction protocol.
+
+### Offline PWA
+
+`public/sw.js` is a same-origin service worker with network-first navigation, cached navigation fallback, and cache-first static/WASM/dataset assets. `scripts/generate-precache-manifest.mjs` runs after every Astro build, hashes the output, writes `dist/precache-manifest.json`, and substitutes the version into the service-worker cache name. The manifest covers the static curriculum, labs, datasets, fonts, icons, and lazy engine assets. HTML is stored once at its canonical directory URL; direct `index.html` navigations normalize to that entry instead of precaching a duplicate response. Large engine WASM/data assets remain included deliberately so PGlite and DuckDB also work offline. `public/manifest.webmanifest` and the original icons provide installable PWA metadata. No global COOP/COEP headers are added.
 
 ### Curriculum and content
 
@@ -42,23 +46,24 @@ The engines in `src/engines` are pure TypeScript and do not access the DOM:
 - `storage/bplustree.ts`: a deterministic teaching B+ tree with linked leaves.
 - `concurrency/scheduleAnalyzer.ts`: conflict pairs, precedence edges, cycles, and topological serial orders. The serializability laboratory steps through schedule prefixes and exports the resulting analysis.
 - `concurrency/viewRecovery.ts`: committed-schedule view equivalence using read-from and final-write relations, including blind writes, plus recoverable/ACA/strict violation analysis. The teaching interface caps permutation analysis at eight transactions and labels incomplete or unsupported schedules.
+- `concurrency/lockManager.ts`: shared/exclusive lock queues, waiter-to-holder wait-for edges, general cycle detection, commit/abort release, and victim retry modeling.
+- `recovery/aries.ts`: deterministic ARIES-style analysis, redo, undo, CLRs, page LSNs, and resumable crash injection during redo or undo.
+- `distributed/sharding.ts`, `distributed/replication.ts`, and `distributed/consensus.ts`: consistent-hash assignment/movement, replication freshness, and a single-election Raft teaching trace. These are not production consensus or replication engines.
 - `labs/teachingLabs.ts`: deterministic hash, cost, storage, quorum, resharding, and partition models used by the additional lab interfaces.
 
 The B+ tree and other lab engines are teaching models, not production storage or concurrency engines. The B+ tree ignores duplicate keys and does not implement production page metadata or concurrent access.
 
 ### Local state
 
-Lesson completion, question attempts, project milestones, and notes use browser `localStorage`; FSRS review cards also use an IndexedDB/Dexie-compatible adapter with a local fallback. The adapter preserves existing database versions and key paths. The dashboard can export a JSON backup; notes can be exported as Markdown. No user data is sent to a server.
+Lesson completion, question attempts, project milestones, and notes use browser `localStorage`; FSRS review cards also use an IndexedDB/Dexie-compatible adapter with a local fallback. The adapter preserves existing database versions and key paths. The dashboard can export a JSON backup; notes can be exported as Markdown. Optional SQLite/DuckDB database files use OPFS and PGlite database files use IndexedDB separately from learner state. No user data is sent to a server. Individual SQLite OPFS operations may be Web-Locked, but simultaneous tabs are last-writer-wins and do not provide a multi-connection transaction protocol.
 
 ### Routes
 
 The static build includes the homepage, atlas, 79 lesson routes, playground, 20 lab routes, practice center, 10 project routes, dashboard, glossary, notes, architecture explorer, and reference archive.
 
-## Planned upgrades from the blueprint
+## Remaining verification and roadmap items
 
-- Add official SQLite OPFS persistence and a persistent service worker/PWA cache. Lazy PGlite, DuckDB-Wasm, and the IndexedDB/Dexie learning-state adapter are already implemented.
-- Replace or supplement the teaching lab models with production-grade engines where required.
+- Run `npm run test:cross-browser` in CI after installing Chromium, Firefox, and WebKit. The current sandbox verified Chromium only because the Firefox/WebKit download hosts were unreachable.
+- Replace or supplement selected teaching lab models with production-grade engines where required. The Raft, lock, MVCC, storage, and recovery interfaces are deliberately labeled as teaching models.
 - Expand SQL corpus extraction across MDX and additional question formats; SQLite-linked question reference queries are already executed by `tests/sql-corpus`.
-- Add cross-browser and offline tests, then deploy the validated static output to a static host.
-
-These are roadmap items, not features claimed by the current foundation.
+- Deploy the validated static output to a static host and repeat the production offline/PWA checks against that origin. OPFS and service workers require a secure context (HTTPS or localhost).

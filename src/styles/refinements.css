@@ -87,10 +87,10 @@ body.mobile-drawer-open { overflow: hidden; }
   .menu-toggle { display: inline-flex; }
   .mobile-drawer-backdrop { position: fixed; inset: 0; z-index: 60; display: block; background: rgba(8, 11, 18, 0.55); backdrop-filter: blur(4px); }
   .mobile-drawer { position: fixed; inset: 0 0 0 auto; z-index: 70; display: flex; flex-direction: column; width: min(340px, 88vw); padding: 24px; overflow-y: auto; border-left: 1px solid var(--border); background: var(--card); color: var(--foreground); box-shadow: var(--shadow); }
-  .mobile-drawer-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .mobile-drawer-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
   .mobile-drawer-close { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--secondary); color: var(--foreground); font-size: 1.5rem; line-height: 1; }
   .mobile-drawer-nav { display: grid; gap: 4px; margin-top: 20px; }
-  .mobile-drawer-nav a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 12px; border-radius: 8px; color: var(--text-muted); font-size: 0.95rem; font-weight: 600; }
+  .mobile-drawer-nav a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 13px 12px; border-radius: 8px; color: var(--text-muted); font-size: 0.95rem; font-weight: 600; }
   .mobile-drawer-nav a:hover, .mobile-drawer-nav a[aria-current='page'] { background: var(--accent); color: var(--accent-foreground); }
   .mobile-drawer-footer { display: grid; gap: 12px; margin-top: auto; padding-top: 24px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.82rem; }
   .learn-chapter-grid { grid-template-columns: 1fr; }
@@ -145,6 +145,24 @@ body.mobile-drawer-open { overflow: hidden; }
   .header-inner { display: flex; }
   .brand, .header-actions { grid-column: auto; grid-row: auto; }
   .site-nav { grid-row: auto; }
+}
+
+/* Batch 2 teaching aids: readable derivations and lesson-level glossary access. */
+.lesson-content > .lesson-math-panel { margin: 30px 0; }
+.lesson-math-panel code { overflow-wrap: anywhere; }
+.lesson-glossary-card { min-width: 0; }
+.lesson-glossary-card h3 { margin: 6px 0 10px; }
+.lesson-glossary-list { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.lesson-glossary-list a { color: var(--primary); font-size: 12px; line-height: 1.4; }
+.lesson-glossary-list code { margin-left: 6px; color: var(--text-muted); font-size: 10px; }
+.glossary-card { scroll-margin-top: calc(var(--header-height) + 20px); }
+.cinematic-plate--static-only .cinematic-control { display: none; }
+.lesson-chapter-scene .cinematic-plate--static-only .cinematic-static-layout { padding-top: 22px; padding-bottom: 28px; }
+.lesson-chapter-scene .cinematic-plate--static-only .cinematic-static-grid { gap: 20px; }
+.lesson-chapter-scene .cinematic-plate--static-only .cinematic-static-steps li { padding: 12px 0; }
+.lesson-chapter-scene .cinematic-plate--static-only .cinematic-visual { grid-area: auto; width: 100%; height: auto; min-height: 0; aspect-ratio: 12 / 7; }
+@media (max-width: 800px) {
+  .lesson-chapter-scene .cinematic-plate--static-only .cinematic-visual { height: 360px; aspect-ratio: auto; }
 }
 
 @media print {
