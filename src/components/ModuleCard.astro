@@ -1,5 +1,5 @@
 ---
-import type { Module } from '../data/curriculum';
+import { trackLabels, type Module } from '../data/curriculum';
 
 interface Props { module: Module; }
 const { module } = Astro.props;
@@ -11,7 +11,7 @@ const firstLesson = module.lessons[0];
   <h3>{module.title}</h3>
   <p>{module.description}</p>
   <div class="track-list" aria-label="Learning tracks">
-    {module.tracks.slice(0, 2).map((track) => <span class="badge">{track.replace('_', ' ')}</span>)}
+    {module.tracks.slice(0, 2).map((track) => <span class="badge">{trackLabels[track]}</span>)}
   </div>
   <div class="module-card-footer">
     <span>{module.lessons.length} lessons</span>

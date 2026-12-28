@@ -27,19 +27,19 @@ export function describePlanOperation(detail: string): OperationExplanation {
   const normalized = upper.replaceAll('_', ' ').replace(/\s+/g, ' ');
   if (normalized.includes('USE TEMP B-TREE') || normalized.includes('TEMP B-TREE')) {
     return {
-      label: 'TEMPORARY B-TREE',
+      label: 'Temp Sort',
       explanation: 'SQLite may need a temporary B-tree to sort rows or remove duplicates before returning the result. This is extra work beyond reading the table.',
     };
   }
   if (normalized.startsWith('SEARCH') || normalized.includes('INDEX SCAN') || normalized.includes('INDEX ONLY SCAN') || normalized.includes('BITMAP INDEX SCAN') || /USING .*INDEX/.test(normalized) || normalized.includes('USING INTEGER PRIMARY KEY')) {
     return {
-      label: normalized.startsWith('SEARCH') ? 'INDEX SEARCH' : 'INDEX ACCESS',
+      label: 'Index Lookup',
       explanation: 'An index provides a direct lookup path for matching rows, avoiding a full scan of every table row.',
     };
   }
   if (normalized.startsWith('SCAN') || normalized.includes('SEQ SCAN') || normalized.includes('SEQUENTIAL SCAN') || normalized.includes('BITMAP HEAP SCAN')) {
     return {
-      label: normalized.includes('SEQ') || normalized.includes('SEQUENTIAL') || normalized.includes('BITMAP HEAP') ? 'SEQUENTIAL SCAN' : 'TABLE SCAN',
+      label: normalized.includes('BITMAP HEAP') ? 'Bitmap Heap Scan' : 'Full Table Scan',
       explanation: normalized.includes('BITMAP HEAP')
         ? 'The engine reads qualifying rows through a bitmap of matching row locations, then fetches their table data.'
         : 'A full-table scan reads rows sequentially because no selective index lookup is being used.',
@@ -47,30 +47,36 @@ export function describePlanOperation(detail: string): OperationExplanation {
   }
   if (normalized.includes('SORT') || normalized.includes('ORDER BY')) {
     return {
-      label: 'SORT',
+      label: 'Sort Rows',
       explanation: 'The engine organizes rows into the order required by the query before returning them.',
     };
   }
-  if (normalized.includes('JOIN') || normalized.includes('NESTED LOOP') || normalized.includes('MERGE JOIN')) {
+  if (normalized.includes('NESTED LOOP')) {
     return {
-      label: normalized.includes('HASH JOIN') ? 'HASH JOIN' : normalized.includes('MERGE JOIN') ? 'MERGE JOIN' : 'JOIN OPERATION',
+      label: 'Nested Loop Join',
+      explanation: 'The engine combines rows from the inputs one row at a time using the join condition.',
+    };
+  }
+  if (normalized.includes('JOIN')) {
+    return {
+      label: normalized.includes('HASH JOIN') ? 'Hash Join' : normalized.includes('MERGE JOIN') ? 'Merge Join' : 'Join Operation',
       explanation: 'This operation combines rows from the inputs using the join condition and the chosen join algorithm.',
     };
   }
   if (normalized.includes('HASH')) {
     return {
-      label: 'HASH OPERATION',
+      label: 'Hash Operation',
       explanation: 'The engine builds or probes a hash table to support the requested operation.',
     };
   }
   if (normalized.includes('TOP N') || normalized.startsWith('LIMIT')) {
     return {
-      label: 'LIMIT',
+      label: 'Limit Rows',
       explanation: 'The engine limits the number of rows returned after the preceding plan operations.',
     };
   }
   return {
-    label: 'PLAN STEP',
+    label: 'Plan Step',
     explanation: 'This is a database operation in the execution plan. Follow the detail to see which relation or operation it acts on.',
   };
 }
@@ -185,10 +191,9 @@ function nestedPlan(value: unknown): ExplainPlanNode[] {
   const operationDetail = nodeType.replaceAll('_', ' ').trim();
   const detailParts = [rawDetail || operationDetail, relation ? `on ${relation}` : '', index ? `using ${index}` : '', ...extraDetails].filter(Boolean);
   const detail = detailParts.join(' ') || JSON.stringify(value);
-  // Underscored DuckDB operation names are classified from the detail instead
-  // of being shown as raw internal labels.
-  const label = nodeType && !nodeType.includes('_') ? nodeType : undefined;
-  const node = makeNode(detail, children, label);
+  // Classify every operation from its detail so engine-specific names such as
+  // Seq Scan, Index Scan, and HASH_JOIN never become user-facing badges.
+  const node = makeNode(detail, children);
   setPlanDepths([node]);
   return [node];
 }

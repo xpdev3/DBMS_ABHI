@@ -17,7 +17,7 @@ const tracks = Object.entries(trackLabels);
         <h1 class="home-title">Learn the database <span>beneath</span> the query.</h1>
         <p class="home-lead">Go beyond syntax. Follow storage, indexes, transactions, and distributed systems through connected lessons, visual laboratories, and real SQL—all in your browser.</p>
         <div class="button-row home-actions">
-          <a class="button button-primary" href="/atlas">Explore the atlas <span aria-hidden="true">→</span></a>
+          <a class="button button-primary" href="/learn">Explore the chapters <span aria-hidden="true">→</span></a>
           <a class="button button-secondary" href="/playground">Open SQL playground</a>
         </div>
         <div class="home-note"><span class="badge badge-green">Offline-first</span><span>No account. No setup. Just curiosity.</span></div>
@@ -30,6 +30,22 @@ const tracks = Object.entries(trackLabels);
         <span class="orbit-node">READ PAGES</span>
         <span class="orbit-caption">ONE STATEMENT · MANY BOUNDARIES</span>
       </div>
+    </div>
+  </section>
+
+  <section class="container curriculum-quick" aria-labelledby="curriculum-quick-title">
+    <div class="curriculum-quick-heading">
+      <div><span class="eyebrow">Quick chapter access</span><h2 id="curriculum-quick-title">Choose a chapter and begin.</h2></div>
+      <a class="text-link" href="/learn">Browse all 14 chapters & 79 lessons →</a>
+    </div>
+    <div class="curriculum-quick-grid">
+      {modules.slice(0, 4).map((module) => (
+        <a class="curriculum-quick-link" href={`/learn/${module.id}`}>
+          <span class="module-number">{String(module.number).padStart(2, '0')}</span>
+          <span><strong>{module.title}</strong><small>{module.lessons.length} lessons · {trackLabels[module.tracks[0]]}</small></span>
+          <span aria-hidden="true">→</span>
+        </a>
+      ))}
     </div>
   </section>
 
@@ -48,7 +64,7 @@ const tracks = Object.entries(trackLabels);
     <div class="container">
       <div class="section-heading">
         <div><span class="eyebrow">Choose your path</span><h2>One knowledge graph. Four ways in.</h2></div>
-        <a class="text-link" href="/atlas">View the full curriculum →</a>
+        <a class="text-link" href="/learn">View the full curriculum →</a>
       </div>
       <div class="home-pathways">
         <div class="home-pathway-intro">
@@ -59,7 +75,7 @@ const tracks = Object.entries(trackLabels);
         <div class="track-list home-track-list">
           {tracks.map(([code, label], index) => (
             <a class="home-track" href={`/atlas?track=${code}`}>
-              <span class="mono faint">0{index + 1} / {code}</span><strong>{label}</strong><span aria-hidden="true">↗</span>
+              <span class="mono faint">0{index + 1} / {code === 'EXAM_GATE' ? 'EXAM & GATE' : code}</span><strong>{label}</strong><span aria-hidden="true">↗</span>
             </a>
           ))}
         </div>
@@ -76,7 +92,7 @@ const tracks = Object.entries(trackLabels);
       <div class="module-grid">
         {modules.slice(0, 6).map((module) => <ModuleCard module={module} />)}
       </div>
-      <div class="row" style="margin-top: 24px;"><a class="button button-secondary" href="/atlas">See all {modules.length} modules <span aria-hidden="true">→</span></a></div>
+      <div class="row" style="margin-top: 24px;"><a class="button button-secondary" href="/learn">See all {modules.length} chapters <span aria-hidden="true">→</span></a></div>
     </div>
   </section>
 

@@ -2,6 +2,7 @@
 import '../styles/design-system.css';
 import '../styles/workspace.css';
 import '../styles/cinematic.css';
+import '../styles/refinements.css';
 import GlobalSearch from '../components/GlobalSearch';
 
 interface Props {
@@ -14,6 +15,18 @@ const {
   description = 'An interactive, offline-first learning platform for database management systems.',
 } = Astro.props;
 const pageTitle = title.includes('DBMS Universe') ? title : `${title} · DBMS Universe`;
+const navigation = [
+  { href: '/learn', label: 'Learn' },
+  { href: '/atlas', label: 'Atlas' },
+  { href: '/playground', label: 'Playground' },
+  { href: '/labs', label: 'Labs' },
+  { href: '/practice', label: 'Practice' },
+  { href: '/projects', label: 'Projects' },
+];
+const currentPath = Astro.url.pathname;
+const isCurrent = (href: string) => href === '/learn'
+  ? currentPath.startsWith('/learn')
+  : currentPath.startsWith(href);
 ---
 
 <!doctype html>
@@ -46,22 +59,36 @@ const pageTitle = title.includes('DBMS Universe') ? title : `${title} · DBMS Un
           <span>DBMS <strong>Universe</strong></span>
         </a>
         <nav class="site-nav" aria-label="Main navigation">
-          <a class="nav-link" href="/atlas">Atlas</a>
-          <a class="nav-link" href="/playground">Playground</a>
-          <a class="nav-link" href="/labs">Labs</a>
-          <a class="nav-link" href="/practice">Practice</a>
-          <a class="nav-link" href="/projects">Projects</a>
+          {navigation.map((item) => <a class="nav-link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>)}
         </nav>
         <div class="header-actions">
           <GlobalSearch client:load />
-          <button type="button" class="reading-toggle" id="reading-font-toggle" aria-label="Toggle serif reading" aria-pressed="false" onclick="document.documentElement.dataset.readingFont = document.documentElement.dataset.readingFont === 'serif' ? 'sans' : 'serif'; localStorage.setItem('dbms-reading-font', document.documentElement.dataset.readingFont); this.setAttribute('aria-pressed', String(document.documentElement.dataset.readingFont === 'serif'));">Serif reading</button>
+          <button type="button" class="reading-toggle" data-reading-font-toggle aria-label="Toggle serif reading" aria-pressed="false">Serif reading</button>
           <button class="theme-toggle" type="button" data-theme-toggle aria-label="Theme: Light. Change color theme" title="Cycle light, dark, and sepia themes">
             <span class="theme-dot" aria-hidden="true"></span>
             <span data-theme-label>Light</span>
           </button>
+          <button type="button" class="menu-toggle" data-mobile-menu aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-navigation">
+            <span class="menu-toggle-icon" aria-hidden="true">☰</span>
+            <span class="menu-toggle-label">Menu</span>
+          </button>
         </div>
       </div>
     </header>
+    <div class="mobile-drawer-backdrop" data-mobile-drawer-backdrop hidden></div>
+    <aside class="mobile-drawer" id="mobile-navigation" data-mobile-drawer role="dialog" aria-modal="true" aria-label="Site navigation" aria-hidden="true" hidden>
+      <div class="mobile-drawer-heading">
+        <span class="eyebrow">Explore DBMS Universe</span>
+        <button type="button" class="mobile-drawer-close" data-mobile-drawer-close aria-label="Close navigation">×</button>
+      </div>
+      <nav class="mobile-drawer-nav" aria-label="Mobile navigation">
+        {navigation.map((item) => <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}><span>{item.label}</span><span aria-hidden="true">→</span></a>)}
+      </nav>
+      <div class="mobile-drawer-footer">
+        <a href="/dashboard">Your learning dashboard</a>
+        <a href="/search">Search the curriculum</a>
+      </div>
+    </aside>
     <main id="main-content">
       <slot />
     </main>
@@ -72,6 +99,7 @@ const pageTitle = title.includes('DBMS Universe') ? title : `${title} · DBMS Un
           <p class="muted" style="margin: 10px 0 0;">Learn the database beneath the query.</p>
         </div>
         <div class="footer-links">
+          <a href="/learn">Learn</a>
           <a href="/architecture">Architecture</a>
           <a href="/dashboard">Dashboard</a>
           <a href="/glossary">Glossary</a>
@@ -99,8 +127,73 @@ const pageTitle = title.includes('DBMS Universe') ? title : `${title} · DBMS Un
           update();
         });
         update();
-        const readingButton = document.getElementById('reading-font-toggle');
-        if (readingButton) readingButton.setAttribute('aria-pressed', String(document.documentElement.dataset.readingFont === 'serif'));
+
+        const readingButton = document.querySelector('[data-reading-font-toggle]');
+        const updateReading = () => {
+          const active = document.documentElement.dataset.readingFont === 'serif';
+          readingButton?.setAttribute('aria-pressed', String(active));
+          readingButton?.classList.toggle('is-active', active);
+        };
+        readingButton?.addEventListener('click', () => {
+          const active = document.documentElement.dataset.readingFont === 'serif';
+          const next = active ? 'sans' : 'serif';
+          document.documentElement.dataset.readingFont = next;
+          localStorage.setItem('dbms-reading-font', next);
+          updateReading();
+        });
+        updateReading();
+
+        const menuButton = document.querySelector('[data-mobile-menu]');
+        const drawer = document.querySelector('[data-mobile-drawer]');
+        const backdrop = document.querySelector('[data-mobile-drawer-backdrop]');
+        const closeButton = document.querySelector('[data-mobile-drawer-close]');
+        let previouslyFocused = null;
+        const setDrawer = (open) => {
+          if (!menuButton || !drawer || !backdrop) return;
+          menuButton.setAttribute('aria-expanded', String(open));
+          menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+          drawer.setAttribute('aria-hidden', String(!open));
+          drawer.hidden = !open;
+          backdrop.hidden = !open;
+          document.body.classList.toggle('mobile-drawer-open', open);
+          if (open) {
+            previouslyFocused = document.activeElement;
+            closeButton?.focus();
+          } else if (previouslyFocused instanceof HTMLElement) {
+            previouslyFocused.focus();
+            previouslyFocused = null;
+          }
+        };
+        menuButton?.addEventListener('click', () => setDrawer(menuButton.getAttribute('aria-expanded') !== 'true'));
+        closeButton?.addEventListener('click', () => setDrawer(false));
+        backdrop?.addEventListener('click', () => setDrawer(false));
+        drawer?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setDrawer(false)));
+        document.addEventListener('keydown', (event) => {
+          if (!drawer || drawer.hidden) return;
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            setDrawer(false);
+            return;
+          }
+          if (event.key !== 'Tab') return;
+          const focusable = Array.from(drawer.querySelectorAll('a[href], button:not([disabled])')).filter((element) => element.getClientRects().length > 0);
+          if (!focusable.length) return;
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (!drawer.contains(document.activeElement)) {
+            event.preventDefault();
+            first.focus();
+          } else if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        });
+        window.addEventListener('resize', () => {
+          if (window.innerWidth > 1100 && drawer && !drawer.hidden) setDrawer(false);
+        });
       })();
     </script>
   </body>

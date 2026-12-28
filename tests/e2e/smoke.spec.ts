@@ -140,26 +140,27 @@ test('practice center checks MCQs and stores local attempts', async ({ page }) =
   expect(attempts).toHaveLength(1);
 });
 
-test('mobile layout keeps navigation visible and reading content first', async ({ page }) => {
+test('mobile layout exposes a navigation drawer and reading content first', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.getByRole('button', { name: 'Search DBMS Universe' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Toggle serif reading' })).toBeVisible();
-  const navigation = await page.locator('.site-nav').evaluate((nav) => ({
-    clientWidth: nav.clientWidth,
-    scrollWidth: nav.scrollWidth,
-    links: [...nav.querySelectorAll('a')].map((link) => {
-      const rect = link.getBoundingClientRect();
-      return { left: rect.left, right: rect.right };
-    }),
+  await expect(page.getByRole('button', { name: 'Open navigation' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Site navigation' });
+  await expect(drawer).toBeVisible();
+  const navigation = await drawer.locator('nav a').evaluateAll((links) => links.map((link) => {
+    const rect = link.getBoundingClientRect();
+    return { left: rect.left, right: rect.right };
   }));
-  expect(navigation.scrollWidth).toBeLessThanOrEqual(navigation.clientWidth);
-  expect(navigation.links).toHaveLength(5);
-  expect(await page.locator('.site-nav a[href="/search"]').count()).toBe(0);
-  for (const link of navigation.links) {
+  expect(navigation).toHaveLength(6);
+  expect(await page.locator('.mobile-drawer a[href="/search"]').count()).toBe(1);
+  for (const link of navigation) {
     expect(link.left).toBeGreaterThanOrEqual(0);
     expect(link.right).toBeLessThanOrEqual(390);
   }
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
   await page.goto('/learn/m03/m03-l01', { waitUntil: 'networkidle' });
