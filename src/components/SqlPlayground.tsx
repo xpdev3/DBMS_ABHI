@@ -62,6 +62,7 @@ export default function SqlPlayground() {
   const seedRef = useRef('');
   const loadOptionsRef = useRef<SqlSessionOptions>({});
   const generationRef = useRef(0);
+  const queryOverrideRef = useRef<string | null>(null);
 
   const getClient = useCallback((nextEngine: SqlEngineId) => {
     if (clientRef.current?.engine !== nextEngine) {
@@ -100,7 +101,7 @@ export default function SqlPlayground() {
       loadOptionsRef.current = { ...options, reset: false };
       setSchema(loaded.schema ?? []);
       setActiveTable(loaded.schema?.[0]?.name ?? '');
-      setSql(nextDataset.defaultQuery);
+      setSql(queryOverrideRef.current ?? nextDataset.defaultQuery);
       setStatus('ready');
       setMessage(`${nextDataset.name} is ready in ${engineLabels[nextEngine]} · ${datasetScaleLabels[nextScale]}. Run the query or write your own SQL.`);
       if (nextPersistent) {
@@ -122,7 +123,10 @@ export default function SqlPlayground() {
   }, [getClient]);
 
   useEffect(() => {
-    const requestedDataset = new URLSearchParams(window.location.search).get('dataset');
+    const params = new URLSearchParams(window.location.search);
+    const requestedDataset = params.get('dataset');
+    const requestedQuery = params.get('query');
+    queryOverrideRef.current = requestedQuery?.trim() ? requestedQuery : null;
     if (requestedDataset && getDataset(requestedDataset)) setSlug(requestedDataset);
     const requestedEngine = localStorage.getItem('dbms-sql-engine') as SqlEngineId | null;
     if (requestedEngine && ['sqlite', 'pglite', 'duckdb'].includes(requestedEngine)) setEngine(requestedEngine);
@@ -218,6 +222,7 @@ export default function SqlPlayground() {
   }, [engine, prepareClient, running, sql]);
 
   const reset = () => {
+    queryOverrideRef.current = null;
     setHistory([]);
     setNotice('');
     void loadDataset(slug, engine, scale, persistent, true);
@@ -241,6 +246,7 @@ export default function SqlPlayground() {
   const importSql = async (file: File | undefined) => {
     if (!file) return;
     try {
+      queryOverrideRef.current = null;
       setSql(await file.text());
       setNotice(`Imported ${file.name} into the editor. Run it or choose Reset to restore the dataset.`);
     } catch {
@@ -283,7 +289,7 @@ export default function SqlPlayground() {
       <div className="playground-toolbar">
         <label className="playground-dataset">
           <span className="field-label">Practice database</span>
-          <select className="select" value={slug} onChange={(event) => setSlug(event.target.value)} disabled={running || status === 'loading'}>
+          <select className="select" value={slug} onChange={(event) => { queryOverrideRef.current = null; setSlug(event.target.value); }} disabled={running || status === 'loading'}>
             {datasets.map((item) => <option value={item.slug} key={item.slug}>{item.name} · {item.domain}</option>)}
           </select>
         </label>
@@ -344,7 +350,7 @@ export default function SqlPlayground() {
             aria-label="SQL query editor"
             spellCheck={false}
             value={sql}
-            onChange={(event) => setSql(event.target.value)}
+            onChange={(event) => { queryOverrideRef.current = null; setSql(event.target.value); }}
             onKeyDown={(event) => {
               if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
                 event.preventDefault();

@@ -17,3 +17,25 @@
   .project-detail-layout { grid-template-columns: 1fr; }
   .milestone-tracker { position: static; }
 }
+
+.project-starter-query {
+  margin: 22px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--muted);
+}
+.project-starter-query h3 { margin: 6px 0 0; }
+.project-starter-sql {
+  max-height: 320px;
+  margin: 16px 0 10px;
+  padding: 14px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--popover);
+  color: var(--foreground);
+  font: 13px/1.65 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

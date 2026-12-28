@@ -2,7 +2,7 @@ import { allLessons } from './curriculum';
 import { glossary, type GlossaryTerm } from './glossary';
 import { lessonGuides } from './guides';
 
-const aliases: Record<string, string[]> = {
+export const glossaryAliases: Record<string, string[]> = {
   ACID: ['acid', 'transaction', 'durability', 'isolation'],
   'Attribute closure': ['closure', 'attribute'],
   'B+ tree': ['b+ tree', 'btree', 'tree', 'leaf'],
@@ -35,7 +35,7 @@ export function getLessonGlossaryTerms(lessonId: string, moduleId: string): Glos
   const text = `${lesson?.title ?? ''} ${lesson?.summary ?? ''} ${guide?.summary ?? ''} ${guide?.idea ?? ''}`.toLowerCase();
   const chapterTerms = glossary.filter((term) => term.module === moduleId);
   const matches = chapterTerms.filter((term) => {
-    const terms = [term.term.toLowerCase(), ...(aliases[term.term] ?? [])];
+    const terms = [term.term.toLowerCase(), ...(glossaryAliases[term.term] ?? [])];
     return terms.some((termText) => text.includes(termText));
   });
   return (matches.length > 0 ? matches : chapterTerms).slice(0, 2);

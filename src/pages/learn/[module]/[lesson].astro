@@ -11,6 +11,7 @@ import LessonFigure from '../../../components/LessonFigure';
 import LessonStudyAid from '../../../components/LessonStudyAid';
 import LessonMathPanel from '../../../components/LessonMathPanel';
 import LessonGlossary from '../../../components/LessonGlossary';
+import GlossaryText from '../../../components/GlossaryText.astro';
 import CinematicPlate from '../../../components/cinematic/CinematicPlate';
 import { getChapterScene, isGeneratedLessonScene } from '../../../components/cinematic/scenes';
 import { allLessons, getModule, trackLabels, type Lesson, type Module } from '../../../data/curriculum';
@@ -61,7 +62,7 @@ const practiceQuestion = content.guide
         <header class="lesson-content-header">
           <span class={`badge ${isInteractiveLesson ? 'badge-green' : 'badge-accent'}`}>{content.provenance}</span>
           <h1>{lesson.title}</h1>
-          <p>{content.intro}</p>
+          <p><GlossaryText text={content.intro} moduleId={module.id} /></p>
           <div class="lesson-meta">
             {content.estimatedMinutes && <span class="badge badge-green">{content.estimatedMinutes} min</span>}
             {lesson.tracks.map((track) => <span class="badge">{trackLabels[track]}</span>)}
@@ -83,8 +84,8 @@ const practiceQuestion = content.guide
             {content.sections.map((section) => (
               <section>
                 <h2>{section.heading}</h2>
-                {section.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
-                {section.bullets && <ul>{section.bullets.map((bullet) => <li>{bullet}</li>)}</ul>}
+                {section.paragraphs?.map((paragraph) => <p><GlossaryText text={paragraph} moduleId={module.id} /></p>)}
+                {section.bullets && <ul>{section.bullets.map((bullet) => <li><GlossaryText text={bullet} moduleId={module.id} /></li>)}</ul>}
                 {section.code && <pre tabindex="0"><code>{section.code}</code></pre>}
               </section>
             ))}

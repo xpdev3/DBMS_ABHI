@@ -168,3 +168,27 @@ body.mobile-drawer-open { overflow: hidden; }
 @media print {
   .mobile-drawer, .mobile-drawer-backdrop, .menu-toggle { display: none !important; }
 }
+
+/* Navigation changes at the story's 820px breakpoint, not at an unrelated
+   workspace grid breakpoint. */
+@media (min-width: 821px) {
+  .site-nav { display: flex; }
+  .menu-toggle { display: none; }
+  .mobile-drawer, .mobile-drawer-backdrop { display: none !important; }
+}
+@media (min-width: 821px) and (max-width: 1100px) {
+  .header-inner { gap: 8px; }
+  .brand { font-size: .82rem; }
+  .nav-link { padding-inline: 5px; font-size: .64rem; }
+  .header-actions .reading-toggle, .header-actions [data-theme-label] { display: none; }
+  .header-actions .search-trigger { padding-inline: 7px; }
+}
+@media (max-width: 820px) {
+  .site-nav { display: none; }
+  .menu-toggle { display: inline-flex; }
+  .header-actions .search-trigger, .header-actions .reading-toggle, .header-actions .theme-toggle, .header-actions .menu-toggle { width: 40px; min-width: 40px; min-height: 40px; padding: 7px; }
+  .header-actions .search-trigger, .header-actions .reading-toggle, .header-actions .theme-toggle { font-size: 0; }
+  .header-actions .search-trigger::before { content: '⌕'; font-size: 1.1rem; }
+  .header-actions .reading-toggle::before { content: 'Aa'; font-size: .72rem; font-weight: 700; }
+  .header-actions .search-trigger kbd, .header-actions [data-theme-label], .header-actions .menu-toggle-label { display: none; }
+}

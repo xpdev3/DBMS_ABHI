@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { datasets } from '../../src/data/datasets';
 import { questions } from '../../src/data/questions';
+import { projects } from '../../src/data/projects';
 
 let SQL: SqlJsStatic;
 
@@ -32,6 +33,24 @@ describe('SQL practice corpus', () => {
       expect(result[0].columns.length).toBeGreaterThan(0);
     } finally {
       database.close();
+    }
+  });
+
+  it('executes every project starter query against its authored dataset', () => {
+    const sqlProjects = projects.filter((project) => project.dataset && project.starterQuery);
+    expect(sqlProjects.length).toBeGreaterThan(0);
+    for (const project of sqlProjects) {
+      const database = openDataset(project.dataset!);
+      try {
+        const result = database.exec(project.starterQuery!);
+        // An empty result is meaningful for invariant checks such as the
+        // balanced-ledger query; execution must still succeed.
+        if (result.length > 0) expect(result[0].columns.length, project.slug).toBeGreaterThan(0);
+      } catch (error) {
+        throw new Error(`${project.slug} starter SQL failed against ${project.dataset}: ${error instanceof Error ? error.message : String(error)}`);
+      } finally {
+        database.close();
+      }
     }
   });
 

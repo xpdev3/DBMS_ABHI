@@ -117,12 +117,107 @@ export class BPlusTree {
     return height;
   }
 
+  /** Delete a key and restore the teaching tree's occupancy invariants. */
+  delete(key: number): boolean {
+    if (!Number.isFinite(key)) throw new Error('Keys must be finite numbers.');
+    const result = this.remove(this.root, key, true);
+    if (!result.removed) return false;
+    while (!this.root.leaf && this.root.keys.length === 0) this.root = this.root.children[0];
+    return true;
+  }
+
   get pageReads() {
     return this.reads;
   }
 
   resetReads() {
     this.reads = 0;
+  }
+
+  private minimumKeys(node: BPlusTreeNode): number {
+    return node.leaf ? Math.ceil((this.order - 1) / 2) : Math.ceil(this.order / 2) - 1;
+  }
+
+  private firstKey(node: BPlusTreeNode): number {
+    let current = node;
+    while (!current.leaf) current = current.children[0];
+    return current.keys[0];
+  }
+
+  /** Internal B+ tree separators are copies of the next child's first key. */
+  private refreshSeparators(node: BPlusTreeNode) {
+    if (node.leaf) return;
+    node.keys = node.children.length < 2 ? [] : node.children.slice(1).map((child) => this.firstKey(child));
+  }
+
+  private remove(current: BPlusTreeNode, key: number, isRoot: boolean): { removed: boolean; underflow: boolean } {
+    this.reads += 1;
+    if (current.leaf) {
+      const index = lowerBound(current.keys, key);
+      if (current.keys[index] !== key) return { removed: false, underflow: false };
+      current.keys.splice(index, 1);
+      return { removed: true, underflow: current.keys.length < this.minimumKeys(current) };
+    }
+
+    let index = 0;
+    while (index < current.keys.length && key >= current.keys[index]) index += 1;
+    const result = this.remove(current.children[index], key, false);
+    if (!result.removed) return result;
+    if (result.underflow) this.rebalanceChild(current, index);
+    this.refreshSeparators(current);
+    return { removed: true, underflow: !isRoot && current.keys.length < this.minimumKeys(current) };
+  }
+
+  private rebalanceChild(parent: BPlusTreeNode, index: number) {
+    const child = parent.children[index];
+    if (child.keys.length >= this.minimumKeys(child)) return;
+    const left = parent.children[index - 1];
+    const right = parent.children[index + 1];
+
+    if (left && left.keys.length > this.minimumKeys(left)) {
+      if (child.leaf) {
+        child.keys.unshift(left.keys.pop()!);
+      } else {
+        // Move the subtree, then derive all copied separators from its minima.
+        child.children.unshift(left.children.pop()!);
+        this.refreshSeparators(left);
+        this.refreshSeparators(child);
+      }
+      this.refreshSeparators(parent);
+      return;
+    }
+    if (right && right.keys.length > this.minimumKeys(right)) {
+      if (child.leaf) {
+        child.keys.push(right.keys.shift()!);
+      } else {
+        child.children.push(right.children.shift()!);
+        this.refreshSeparators(right);
+        this.refreshSeparators(child);
+      }
+      this.refreshSeparators(parent);
+      return;
+    }
+
+    if (left) {
+      if (child.leaf) {
+        left.keys.push(...child.keys);
+        left.next = child.next;
+      } else {
+        left.children.push(...child.children);
+        this.refreshSeparators(left);
+      }
+      parent.children.splice(index, 1);
+    } else if (right) {
+      if (child.leaf) {
+        child.keys.push(...right.keys);
+        child.next = right.next;
+      } else {
+        child.children.push(...right.children);
+        this.refreshSeparators(child);
+      }
+      parent.children.splice(index + 1, 1);
+    }
+    this.refreshSeparators(parent);
   }
 
   private insertInto(current: BPlusTreeNode, key: number): Split | null {
