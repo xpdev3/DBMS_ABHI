@@ -6,6 +6,12 @@ import { gradeReviewCard, listDueReviewCards } from '../lib/spacedRepetition';
 import type { ReviewCard } from '../lib/learnerStore';
 import { readExamResults, type ExamResult } from '../lib/exam';
 
+function formatAttemptDate(value: string | undefined) {
+  if (!value) return 'Earlier attempt';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Earlier attempt' : date.toLocaleString();
+}
+
 function downloadJson(text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const anchor = document.createElement('a');
@@ -35,6 +41,7 @@ export default function LearningDashboard() {
   const completedMilestones = Object.values(snapshot.projectProgress).reduce((total, items) => total + items.length, 0);
   const moduleRows = useMemo(() => modules.map((module) => ({ ...module, ...moduleMastery(module, snapshot) })), [snapshot]);
   const gaps = useMemo(() => prerequisiteGaps(modules, snapshot), [snapshot]);
+  const recentAttempts = [...snapshot.attempts].reverse();
 
   const exportProgress = () => downloadJson(exportSnapshot(snapshot));
   const importProgress = async (file: File | undefined) => {
@@ -74,7 +81,23 @@ export default function LearningDashboard() {
 
       {gaps.length > 0 && <section className="card card-pad"><span className="eyebrow">Prerequisite gap detector</span><h2 style={{ marginTop: 8 }}>Targeted refreshers</h2><div className="stack" style={{ marginTop: 12 }}>{gaps.map((gap) => <div className="callout callout-amber" key={`${gap.module}-${gap.prerequisite}`}><strong>{gap.module.toUpperCase()} needs {gap.prerequisite.toUpperCase()}</strong><p>{gap.missed} missed attempt(s) suggest a focused refresher.</p>{gap.lessonId && <a className="text-link" href={`/learn/${gap.prerequisite}/${gap.lessonId}`}>Open the prerequisite lesson →</a>}</div>)}</div></section>}
 
-      <div className="grid grid-2"><div className="card card-pad"><span className="eyebrow">Recent practice</span><h3 style={{ marginTop: 10 }}>Attempt history</h3>{snapshot.attempts.length === 0 ? <p className="muted">Complete a practice question to start your history.</p> : <div className="stack">{[...snapshot.attempts].reverse().slice(0, 5).map((attempt, index) => <div className="row-between" key={index}><span className="mono faint">{attempt.questionId}</span><span className={`badge ${attempt.correct ? 'badge-green' : 'badge-amber'}`}>{attempt.correct ? 'Correct' : 'Review'}</span></div>)}</div>}<a className="text-link" href="/practice" style={{ display: 'inline-block', marginTop: 16 }}>Open practice center →</a></div><div className="card card-pad"><span className="eyebrow">Keep moving</span><h3 style={{ marginTop: 10 }}>Your next best action</h3><p className="muted">Pick an incomplete module, do one focused lab, and mark a lesson complete. Small loops beat passive browsing.</p><div className="button-row"><a className="button button-primary button-small" href="/atlas">Choose a module</a><a className="button button-secondary button-small" href="/labs">Open a lab</a></div></div></div>
+      <div className="grid grid-2">
+        <div className="card card-pad">
+          <span className="eyebrow">Recent practice</span><h3 style={{ marginTop: 10 }}>Attempt history</h3>
+          {recentAttempts.length === 0 ? <p className="muted">Complete a practice question to start your history.</p> : <>
+            <div className="stack">{recentAttempts.slice(0, 5).map((attempt, index) => {
+              const question = questions.find((item) => item.id === attempt.questionId);
+              return <div className="attempt-history-row" key={`${attempt.questionId}-${attempt.attemptedAt ?? 'legacy'}-${index}`}>
+                <div><a className="attempt-history-question" href={`/practice?question=${encodeURIComponent(attempt.questionId)}`}>{question?.prompt ?? attempt.questionId}</a><span className="faint">{formatAttemptDate(attempt.attemptedAt)} · {attempt.questionId}</span></div>
+                <span className={`badge ${attempt.correct ? 'badge-green' : 'badge-amber'}`}>{attempt.correct ? 'Correct' : 'Review'}</span>
+              </div>;
+            })}</div>
+            {recentAttempts.length > 5 && <details className="attempt-history-more"><summary>Show all {recentAttempts.length} attempts</summary><div className="stack">{recentAttempts.slice(5).map((attempt, index) => <div className="row-between wrap" key={`${attempt.questionId}-older-${index}`}><a className="text-link" href={`/practice?question=${encodeURIComponent(attempt.questionId)}`}>{attempt.questionId}</a><span className="faint">{formatAttemptDate(attempt.attemptedAt)}</span></div>)}</div></details>}
+          </>}
+          <a className="text-link" href="/practice" style={{ display: 'inline-block', marginTop: 16 }}>Open practice center →</a>
+        </div>
+        <div className="card card-pad"><span className="eyebrow">Keep moving</span><h3 style={{ marginTop: 10 }}>Your next best action</h3><p className="muted">Pick an incomplete module, do one focused lab, and mark a lesson complete. Small loops beat passive browsing.</p><div className="button-row"><a className="button button-primary button-small" href="/atlas">Choose a module</a><a className="button button-secondary button-small" href="/labs">Open a lab</a></div></div>
+      </div>
       <p className="faint" style={{ fontSize: 12 }}>Dashboard data is stored locally in this browser. Mastery blends lesson completion (15%), lab checkpoints (25%), and assessment accuracy (60%), scaled by unique question-bank coverage. Export a JSON copy to keep a backup.</p>
     </div>
   );

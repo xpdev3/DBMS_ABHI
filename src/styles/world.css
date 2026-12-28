@@ -3,42 +3,42 @@
 :root, :root[data-theme='dark'] {
   color-scheme: dark;
   --header-height: 57px;
-  --background: #0b0d12;
-  --foreground: #f3f0e8;
-  --text-muted: #b0b3bc;
-  --card: #14171e;
-  --card-foreground: #f3f0e8;
-  --popover: #191c24;
-  --popover-foreground: #f3f0e8;
+  --background: #0e0904;
+  --foreground: #f5f4f7;
+  --text-muted: #b7afa4;
+  --card: #151210;
+  --card-foreground: #f5f4f7;
+  --popover: #1b1612;
+  --popover-foreground: #f5f4f7;
   --primary: #e7bd64;
-  --primary-foreground: #17120a;
-  --secondary: #1b1f28;
-  --secondary-foreground: #ece8df;
-  --muted: #171b23;
-  --muted-foreground: #b0b3bc;
-  --accent: #302817;
+  --primary-foreground: #21160a;
+  --secondary: #211a14;
+  --secondary-foreground: #f5f4f7;
+  --muted: #1b1612;
+  --muted-foreground: #b7afa4;
+  --accent: #2b2115;
   --accent-foreground: #f7e6c4;
   --destructive: #f49aab;
   --destructive-foreground: #2b1117;
-  --border: #303139;
-  --input: #484851;
+  --border: rgba(231, 189, 100, .18);
+  --input: #5a4528;
   --ring: #e7bd64;
-  --sidebar: #10131a;
-  --sidebar-foreground: #ece8df;
+  --sidebar: #120e0a;
+  --sidebar-foreground: #f5f4f7;
   --sidebar-primary: #e7bd64;
-  --sidebar-primary-foreground: #17120a;
-  --sidebar-accent: #242319;
+  --sidebar-primary-foreground: #21160a;
+  --sidebar-accent: #2b2115;
   --sidebar-accent-foreground: #f7e6c4;
-  --sidebar-border: #303139;
-  --code: #090b10;
-  --code-foreground: #eee8dc;
-  --code-highlight: #22232a;
+  --sidebar-border: rgba(231, 189, 100, .18);
+  --code: #0e0904;
+  --code-foreground: #f5f4f7;
+  --code-highlight: #2b2115;
   --canvas: var(--background);
   --surface: var(--card);
   --surface-soft: var(--secondary);
-  --surface-raised: #191c24;
+  --surface-raised: #1b1612;
   --ink: var(--foreground);
-  --faint: #969aa5;
+  --faint: #a9a196;
   --line: var(--border);
   --line-strong: var(--input);
   --accent-strong: #f7e6c4;
@@ -51,9 +51,9 @@
   --red: #f49aab;
   --red-soft: #382028;
   --shadow: 0 20px 60px rgba(0, 0, 0, .28);
-  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
-  --font-display: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist Sans', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-display: 'Geist Sans', 'Geist', ui-sans-serif, system-ui, sans-serif;
 }
 
 :root[data-theme='light'] {
@@ -153,7 +153,7 @@
 html { scroll-padding-top: calc(var(--header-height) + 16px); }
 body { background: var(--background); color: var(--foreground); transition: background-color 220ms ease, color 220ms ease; }
 h1, h2, h3, h4 { font-family: var(--font-display); }
-h1, h2 { letter-spacing: -.055em; }
+h1, h2, h3, h4 { font-weight: 400; letter-spacing: -.022em; line-height: 1.1; }
 ::selection { background: var(--accent); color: var(--accent-foreground); }
 
 /* The header is 57px including its hairline. Its colors are driven by the
@@ -168,11 +168,11 @@ h1, h2 { letter-spacing: -.055em; }
   transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 .site-header[data-header-surface='dark'] {
-  --header-bg: rgba(11, 13, 18, .76);
-  --header-fg: #f3f0e8;
-  --header-muted: #b0b3bc;
+  --header-bg: rgba(14, 9, 4, .76);
+  --header-fg: #f5f4f7;
+  --header-muted: #b7afa4;
   --header-border: rgba(231, 189, 100, .22);
-  --header-control: rgba(20, 23, 30, .72);
+  --header-control: rgba(21, 18, 16, .72);
   --header-active: rgba(231, 189, 100, .16);
 }
 .site-header[data-header-surface='light'] {
@@ -245,4 +245,82 @@ html[data-reading-font='serif'] .lesson-content h3 { font-family: var(--font-san
 
 @media (prefers-reduced-motion: reduce) {
   body, .site-header { transition: none; }
+}
+
+/* Shared editorial typography: local Geist weights and the gold ring motif. */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: .68rem;
+  font-weight: 500;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+}
+.eyebrow::before {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+}
+.site-nav .nav-link {
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+/* Inline glossary links are keyboard accessible and work without a popup runtime. */
+.glossary-inline {
+  position: relative;
+  display: inline;
+  color: var(--primary);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.glossary-tooltip {
+  position: absolute;
+  z-index: 80;
+  bottom: calc(100% + 10px);
+  left: 0;
+  display: grid;
+  gap: 6px;
+  width: min(280px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--popover);
+  box-shadow: var(--shadow);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+  text-align: left;
+  text-decoration: none;
+  text-transform: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease;
+}
+.glossary-tooltip strong { color: var(--primary); font-size: 12px; }
+.glossary-tooltip > span { color: var(--text-muted); }
+.glossary-tooltip small { color: var(--primary); font: 500 10px var(--font-mono); }
+.glossary-inline:hover .glossary-tooltip,
+.glossary-inline:focus .glossary-tooltip,
+.glossary-inline:focus-visible .glossary-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+@media (max-width: 600px) {
+  .glossary-tooltip { left: auto; right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glossary-tooltip { transition: none; }
 }

@@ -1,0 +1,19 @@
+---
+import { glossarySlug } from '../data/glossary';
+import { getInlineGlossaryTerms, segmentGlossaryText } from '../lib/glossaryText';
+
+interface Props {
+  text: string;
+  moduleId?: string;
+  class?: string;
+}
+const { text, moduleId, class: className = '' } = Astro.props;
+const terms = getInlineGlossaryTerms(text, moduleId);
+const parts = segmentGlossaryText(text, terms);
+---
+
+<span class={className}>{parts.map((part) => part.term ? (
+  <a class="glossary-inline" href={`/glossary#${glossarySlug(part.term.term)}`} data-glossary-term={part.term.term}>
+    {part.text}<span class="glossary-tooltip" role="tooltip"><strong>{part.term.term}</strong><span>{part.term.definition}</span><small>Open glossary ↗</small></span>
+  </a>
+) : part.text)}</span>

@@ -6,3 +6,29 @@
 .dashboard-module > .faint { font-size: 11px; }
 
 @media (max-width: 700px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+.attempt-history-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.attempt-history-row:last-child { border-bottom: 0; }
+.attempt-history-row > div { display: grid; gap: 5px; min-width: 0; }
+.attempt-history-question {
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.45;
+  text-decoration: none;
+}
+.attempt-history-question:hover { color: var(--primary); text-decoration: underline; }
+.attempt-history-row .faint { font-size: 11px; overflow-wrap: anywhere; }
+.attempt-history-more { margin-top: 14px; }
+.attempt-history-more summary { color: var(--primary); cursor: pointer; font-size: 12px; }
+.attempt-history-more .stack { margin-top: 12px; }
+@media (max-width: 520px) {
+  .attempt-history-row { gap: 8px; }
+  .attempt-history-row .badge { flex-shrink: 0; }
+}

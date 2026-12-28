@@ -7,6 +7,7 @@ import { Button } from './ui/button';
 import { chapterStories } from '../data/chapterStories';
 import { getLessonDerivation } from '../data/lessonDerivations';
 import LessonMathPanel from './LessonMathPanel';
+import InlineGlossary from './InlineGlossary';
 
 interface Props {
   guide: LessonGuide;
@@ -70,7 +71,9 @@ export default function LessonGuideExperience({ guide, lessonId, moduleId }: Pro
     ...chapterReferences.filter((reference) => reference.url && !sources.some((source) => source.url === reference.url)),
   ];
   const labels = storyLabels[guide.archetype];
-  const story = [guide.hook, guide.analogy.title, guide.question, guide.realWorld];
+  // The map explains the mechanism rather than repeating the analogy title or
+  // the guiding question already shown above it.
+  const story = [guide.hook, guide.analogy.text, guide.idea, guide.realWorld];
   // Preserve an authored mathematical foundation when present; otherwise use
   // the lesson's concrete derivation without mutating the authored guide.
   const math = guide.math ?? getLessonDerivation(lessonId);
@@ -80,19 +83,19 @@ export default function LessonGuideExperience({ guide, lessonId, moduleId }: Pro
       <section className="guide-story" aria-label="Lesson scenario">
         <span className="eyebrow">{archetypeLabels[guide.archetype]} · {lessonId}</span>
         <blockquote>{guide.hook}</blockquote>
-        <p className="guide-question"><strong>Guiding question</strong>{guide.question}</p>
+        <p className="guide-question"><strong>Guiding question</strong><InlineGlossary text={guide.question} moduleId={moduleId} /></p>
       </section>
 
       <section className="guide-mechanism" aria-label="Core mechanism and analogy">
         <div>
           <span className="eyebrow">Core mechanism</span>
           <h2>{mechanismTitles[guide.archetype]}</h2>
-          <p>{guide.idea}</p>
+          <p><InlineGlossary text={guide.idea} moduleId={moduleId} /></p>
         </div>
         <aside className="guide-analogy">
           <span className="eyebrow">Analogy</span>
           <h3>{guide.analogy.title}</h3>
-          <p>{guide.analogy.text}</p>
+          <p><InlineGlossary text={guide.analogy.text} moduleId={moduleId} /></p>
         </aside>
       </section>
 
@@ -102,7 +105,7 @@ export default function LessonGuideExperience({ guide, lessonId, moduleId }: Pro
           {story.map((text, index) => (
             <li key={`${labels[index]}-${index}`}>
               <span className="guide-story-number">{String(index + 1).padStart(2, '0')}</span>
-              <div><strong>{labels[index]}</strong><p>{text}</p></div>
+              <div><strong>{labels[index]}</strong><p><InlineGlossary text={text} moduleId={moduleId} /></p></div>
             </li>
           ))}
         </ol>
@@ -143,8 +146,8 @@ export default function LessonGuideExperience({ guide, lessonId, moduleId }: Pro
       </section>
 
       <div className="guide-notes">
-        <section><span className="eyebrow">In the real world</span><p>{guide.realWorld}</p></section>
-        <section className="guide-misconception"><span className="eyebrow">Misconception to avoid</span><p>{guide.misconception}</p></section>
+        <section><span className="eyebrow">In the real world</span><p><InlineGlossary text={guide.realWorld} moduleId={moduleId} /></p></section>
+        <section className="guide-misconception"><span className="eyebrow">Misconception to avoid</span><p><InlineGlossary text={guide.misconception} moduleId={moduleId} /></p></section>
       </div>
 
       <section className="guide-exam">
