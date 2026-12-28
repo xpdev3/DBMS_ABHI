@@ -38,7 +38,7 @@ export const modules: Module[] = [
         "id": "m01-l01",
         "module": "m01",
         "title": "Why Databases Exist: File Systems vs. DBMS",
-        "summary": "A focused lesson on why databases exist: file systems vs. dbms.",
+        "summary": "Follow a bookstore’s broken CSV workflow to the guarantees a DBMS provides.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -49,7 +49,7 @@ export const modules: Module[] = [
         "id": "m01-l02",
         "module": "m01",
         "title": "A Brief History of Data Models: Hierarchical, Network, Relational & Beyond",
-        "summary": "A focused lesson on a brief history of data models: hierarchical, network, relational & beyond.",
+        "summary": "Compare hierarchical, network, relational, and document models by the questions they make easy.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -60,7 +60,7 @@ export const modules: Module[] = [
         "id": "m01-l03",
         "module": "m01",
         "title": "Three-Schema Architecture & Logical/Physical Data Independence",
-        "summary": "A focused lesson on three-schema architecture & logical/physical data independence.",
+        "summary": "Build the external, conceptual, and internal views of one database.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -71,7 +71,7 @@ export const modules: Module[] = [
         "id": "m01-l04",
         "module": "m01",
         "title": "Anatomy of a Modern DBMS: From SQL Text to Disk Bytes",
-        "summary": "A focused lesson on anatomy of a modern dbms: from sql text to disk bytes.",
+        "summary": "Trace one SQL statement from text to durable pages.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -82,7 +82,7 @@ export const modules: Module[] = [
         "id": "m01-l05",
         "module": "m01",
         "title": "Database Users, Languages (DDL, DML, DCL, TCL) & Client-Server Mechanics",
-        "summary": "A focused lesson on database users, languages (ddl, dml, dcl, tcl) & client-server mechanics.",
+        "summary": "Classify database languages and follow a request across a client-server connection.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -109,7 +109,7 @@ export const modules: Module[] = [
         "id": "m02-l01",
         "module": "m02",
         "title": "Entities, Attributes (Composite, Multivalued, Derived) & Keys",
-        "summary": "A focused lesson on entities, attributes (composite, multivalued, derived) & keys.",
+        "summary": "Turn real-world nouns and properties into entities, attributes, and keys.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -120,7 +120,7 @@ export const modules: Module[] = [
         "id": "m02-l02",
         "module": "m02",
         "title": "Relationships, Cardinality Ratios & Participation Constraints",
-        "summary": "A focused lesson on relationships, cardinality ratios & participation constraints.",
+        "summary": "Model cardinality and participation before writing foreign keys.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -131,7 +131,7 @@ export const modules: Module[] = [
         "id": "m02-l03",
         "module": "m02",
         "title": "Weak Entities, Identifying Relationships & Recursive/Ternary Relationships",
-        "summary": "A focused lesson on weak entities, identifying relationships & recursive/ternary relationships.",
+        "summary": "Model dependent records, recursive links, and relationships among three entities.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -142,7 +142,7 @@ export const modules: Module[] = [
         "id": "m02-l04",
         "module": "m02",
         "title": "Enhanced ER (EER): Specialization, Generalization, Aggregation & Inheritance",
-        "summary": "A focused lesson on enhanced er (eer): specialization, generalization, aggregation & inheritance.",
+        "summary": "Use EER specialization and aggregation without losing identity or constraints.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -153,7 +153,7 @@ export const modules: Module[] = [
         "id": "m02-l05",
         "module": "m02",
         "title": "Systematic ER/EER-to-Relational Schema Mapping & Minimum Table Counting",
-        "summary": "A focused lesson on systematic er/eer-to-relational schema mapping & minimum table counting.",
+        "summary": "Convert an ER/EER design into relational tables and count the minimum.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -181,7 +181,7 @@ export const modules: Module[] = [
         "id": "m03-l01",
         "module": "m03",
         "title": "Relations, Tuples, Domains, Schemas & Null Semantics (Three-Valued Logic)",
-        "summary": "A focused lesson on relations, tuples, domains, schemas & null semantics (three-valued logic).",
+        "summary": "Explore relations, tuples, domains, schemas, and SQL’s three-valued logic.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -192,7 +192,7 @@ export const modules: Module[] = [
         "id": "m03-l02",
         "module": "m03",
         "title": "Superkeys, Candidate Keys, Primary Keys, Alternate & Surrogate Keys (BIGINT vs UUID)",
-        "summary": "A focused lesson on superkeys, candidate keys, primary keys, alternate & surrogate keys (bigint vs uuid).",
+        "summary": "Reason about superkeys, candidate keys, primary keys, and surrogate identifiers.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -203,7 +203,7 @@ export const modules: Module[] = [
         "id": "m03-l03",
         "module": "m03",
         "title": "Integrity Constraints: Domain, Entity, Referential Integrity & Cascading Actions",
-        "summary": "A focused lesson on integrity constraints: domain, entity, referential integrity & cascading actions.",
+        "summary": "Encode domain, entity, and referential integrity as enforceable constraints.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -214,7 +214,7 @@ export const modules: Module[] = [
         "id": "m03-l04",
         "module": "m03",
         "title": "Codd's 12 Rules & Relational Completeness",
-        "summary": "A focused lesson on codd's 12 rules & relational completeness.",
+        "summary": "Evaluate Codd’s rules against real SQL systems and relational completeness.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -240,7 +240,7 @@ export const modules: Module[] = [
         "id": "m04-l01",
         "module": "m04",
         "title": "Core Unary & Set Operators: Selection (\\sigma), Projection (\\pi), Union, Difference, Cartesian Product",
-        "summary": "A focused lesson on core unary & set operators: selection (\\sigma), projection (\\pi), union, difference, cartesian product.",
+        "summary": "Build queries with selection, projection, set operations, and Cartesian product.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE"
@@ -250,7 +250,7 @@ export const modules: Module[] = [
         "id": "m04-l02",
         "module": "m04",
         "title": "Joins in Relational Algebra: Theta, Equi, Natural, Semi, Anti & Outer Joins",
-        "summary": "A focused lesson on joins in relational algebra: theta, equi, natural, semi, anti & outer joins.",
+        "summary": "Compare theta, equi, natural, semi, anti, and outer joins by their row rules.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE"
@@ -260,7 +260,7 @@ export const modules: Module[] = [
         "id": "m04-l03",
         "module": "m04",
         "title": "Relational Division (\\div), Renaming (\\rho), Generalized Projection & Aggregation",
-        "summary": "A focused lesson on relational division (\\div), renaming (\\rho), generalized projection & aggregation.",
+        "summary": "Use division, renaming, and aggregation to express “for every” queries.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE"
@@ -270,7 +270,7 @@ export const modules: Module[] = [
         "id": "m04-l04",
         "module": "m04",
         "title": "Tuple Relational Calculus (TRC) & Domain Relational Calculus (DRC)",
-        "summary": "A focused lesson on tuple relational calculus (trc) & domain relational calculus (drc).",
+        "summary": "Read tuple and domain calculus as declarative logic.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE"
@@ -280,7 +280,7 @@ export const modules: Module[] = [
         "id": "m04-l05",
         "module": "m04",
         "title": "Safe Expressions, Equivalence of Algebra & Calculus & Translating RA ↔ SQL",
-        "summary": "A focused lesson on safe expressions, equivalence of algebra & calculus & translating ra ↔ sql.",
+        "summary": "Prove safe-expression equivalence and translate algebra to SQL.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE"
@@ -307,7 +307,7 @@ export const modules: Module[] = [
         "id": "m05-l01",
         "module": "m05",
         "title": "SQL Execution Order: Why WHERE Runs Before SELECT and HAVING",
-        "summary": "A focused lesson on sql execution order: why where runs before select and having.",
+        "summary": "Follow a query through logical clause order instead of written order.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -318,7 +318,7 @@ export const modules: Module[] = [
         "id": "m05-l02",
         "module": "m05",
         "title": "DDL, Constraints & Safe Schema Evolution (CREATE, ALTER, DROP, CHECK)",
-        "summary": "A focused lesson on ddl, constraints & safe schema evolution (create, alter, drop, check).",
+        "summary": "Design safe schema changes with DDL, constraints, and migrations.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -329,7 +329,7 @@ export const modules: Module[] = [
         "id": "m05-l03",
         "module": "m05",
         "title": "Filtering, Pattern Matching, NULL Traps (IS NULL, COALESCE, NOT IN pitfall)",
-        "summary": "A focused lesson on filtering, pattern matching, null traps (is null, coalesce, not in pitfall).",
+        "summary": "Investigate the NULL and NOT IN trap with a concrete employee query.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -340,7 +340,7 @@ export const modules: Module[] = [
         "id": "m05-l04",
         "module": "m05",
         "title": "Visual Joins Mastery: Inner, Left, Right, Full, Self & Cross Joins",
-        "summary": "A focused lesson on visual joins mastery: inner, left, right, full, self & cross joins.",
+        "summary": "Visualize inner, outer, self, and cross joins by their unmatched-row behavior.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -351,7 +351,7 @@ export const modules: Module[] = [
         "id": "m05-l05",
         "module": "m05",
         "title": "Grouping, Aggregation (GROUP BY, HAVING, ROLLUP/CUBE) & Set Operations (UNION, INTERSECT, EXCEPT)",
-        "summary": "A focused lesson on grouping, aggregation (group by, having, rollup/cube) & set operations (union, intersect, except).",
+        "summary": "Build aggregate reports with grouping, HAVING, rollups, and set operations.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -362,7 +362,7 @@ export const modules: Module[] = [
         "id": "m05-l06",
         "module": "m05",
         "title": "Subqueries: Scalar, Row, Table, Correlated Subqueries & EXISTS vs IN",
-        "summary": "A focused lesson on subqueries: scalar, row, table, correlated subqueries & exists vs in.",
+        "summary": "Explore scalar, row, table, and correlated subqueries with EXISTS and IN.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -388,7 +388,7 @@ export const modules: Module[] = [
         "id": "m06-l01",
         "module": "m06",
         "title": "Views, Updatable Views & Materialized Views (Refresh Trade-offs)",
-        "summary": "A focused lesson on views, updatable views & materialized views (refresh trade-offs).",
+        "summary": "Choose between ordinary and materialized views by freshness and cost.",
         "tracks": [
           "PRACTICAL",
           "ACADEMIC"
@@ -398,7 +398,7 @@ export const modules: Module[] = [
         "id": "m06-l02",
         "module": "m06",
         "title": "Common Table Expressions (CTEs) & Recursive CTEs for Hierarchies and Graphs",
-        "summary": "A focused lesson on common table expressions (ctes) & recursive ctes for hierarchies and graphs.",
+        "summary": "Build readable CTEs and cycle-safe recursive hierarchies.",
         "tracks": [
           "PRACTICAL",
           "ACADEMIC"
@@ -408,7 +408,7 @@ export const modules: Module[] = [
         "id": "m06-l03",
         "module": "m06",
         "title": "Window Functions Deep Dive: OVER, PARTITION BY, Frame Clauses (ROWS vs RANGE), Ranking & LAG/LEAD",
-        "summary": "A focused lesson on window functions deep dive: over, partition by, frame clauses (rows vs range), ranking & lag/lead.",
+        "summary": "Calculate window frames and choose ROWS versus RANGE deliberately.",
         "tracks": [
           "PRACTICAL",
           "ACADEMIC"
@@ -418,7 +418,7 @@ export const modules: Module[] = [
         "id": "m06-l04",
         "module": "m06",
         "title": "Stored Procedures, User-Defined Functions & Triggers (When to Use vs Avoid)",
-        "summary": "A focused lesson on stored procedures, user-defined functions & triggers (when to use vs avoid).",
+        "summary": "Decide when procedures, functions, and triggers are appropriate automation.",
         "tracks": [
           "PRACTICAL",
           "ACADEMIC"
@@ -428,7 +428,7 @@ export const modules: Module[] = [
         "id": "m06-l05",
         "module": "m06",
         "title": "Semi-Structured Data in SQL: JSON/JSONB, Arrays & Temporal Queries",
-        "summary": "A focused lesson on semi-structured data in sql: json/jsonb, arrays & temporal queries.",
+        "summary": "Query JSON, arrays, and temporal values without losing relational structure.",
         "tracks": [
           "PRACTICAL",
           "ACADEMIC"
@@ -455,7 +455,7 @@ export const modules: Module[] = [
         "id": "m07-l01",
         "module": "m07",
         "title": "Update Anomalies & Functional Dependencies (FDs)",
-        "summary": "A focused lesson on update anomalies & functional dependencies (fds).",
+        "summary": "Diagnose update anomalies and see how FDs assign each fact a home.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -466,7 +466,7 @@ export const modules: Module[] = [
         "id": "m07-l02",
         "module": "m07",
         "title": "Armstrong's Axioms, Attribute Closure (X^+), Candidate Key Finding & Equivalence of FD Sets",
-        "summary": "A focused lesson on armstrong's axioms, attribute closure (x^+), candidate key finding & equivalence of fd sets.",
+        "summary": "Compute closures, candidate keys, and equivalent FD sets systematically.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -477,7 +477,7 @@ export const modules: Module[] = [
         "id": "m07-l03",
         "module": "m07",
         "title": "Minimal / Canonical Cover & Extraneous Attribute Elimination",
-        "summary": "A focused lesson on minimal / canonical cover & extraneous attribute elimination.",
+        "summary": "Simplify an FD set without changing its meaning.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -488,7 +488,7 @@ export const modules: Module[] = [
         "id": "m07-l04",
         "module": "m07",
         "title": "Normal Forms: 1NF, 2NF, 3NF & Boyce-Codd Normal Form (BCNF)",
-        "summary": "A focused lesson on normal forms: 1nf, 2nf, 3nf & boyce-codd normal form (bcnf).",
+        "summary": "Climb from atomic values to BCNF using dependency violations.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -499,7 +499,7 @@ export const modules: Module[] = [
         "id": "m07-l05",
         "module": "m07",
         "title": "Decomposition Properties: Lossless Join (Chase Algorithm) & Dependency Preservation",
-        "summary": "A focused lesson on decomposition properties: lossless join (chase algorithm) & dependency preservation.",
+        "summary": "Test lossless joins and dependency preservation separately.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -510,7 +510,7 @@ export const modules: Module[] = [
         "id": "m07-l06",
         "module": "m07",
         "title": "3NF Synthesis vs BCNF Decomposition Trade-Offs",
-        "summary": "A focused lesson on 3nf synthesis vs bcnf decomposition trade-offs.",
+        "summary": "Compare 3NF synthesis and BCNF decomposition trade-offs.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -521,7 +521,7 @@ export const modules: Module[] = [
         "id": "m07-l07",
         "module": "m07",
         "title": "Multivalued Dependencies (4NF), Join Dependencies (5NF) & Strategic Denormalization",
-        "summary": "A focused lesson on multivalued dependencies (4nf), join dependencies (5nf) & strategic denormalization.",
+        "summary": "Handle multivalued and join dependencies, then choose denormalization deliberately.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -548,7 +548,7 @@ export const modules: Module[] = [
         "id": "m08-l01",
         "module": "m08",
         "title": "Storage Hierarchy: SSDs, NVMe, HDDs, Page I/O & Sequential vs Random Access",
-        "summary": "A focused lesson on storage hierarchy: ssds, nvme, hdds, page i/o & sequential vs random access.",
+        "summary": "Compare storage media and the cost of page I/O.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -559,7 +559,7 @@ export const modules: Module[] = [
         "id": "m08-l02",
         "module": "m08",
         "title": "File Organizations: Heap Files, Sorted Files, Clustered Files & Blocking Factor Calculations",
-        "summary": "A focused lesson on file organizations: heap files, sorted files, clustered files & blocking factor calculations.",
+        "summary": "Calculate blocking factors and compare heap, sorted, and clustered files.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -570,7 +570,7 @@ export const modules: Module[] = [
         "id": "m08-l03",
         "module": "m08",
         "title": "Slotted Page Architecture, Variable-Length Records, Tuple Headers & Overflow/TOAST Pages",
-        "summary": "A focused lesson on slotted page architecture, variable-length records, tuple headers & overflow/toast pages.",
+        "summary": "Inspect slotted pages, variable-length tuples, and overflow storage.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -581,7 +581,7 @@ export const modules: Module[] = [
         "id": "m08-l04",
         "module": "m08",
         "title": "Buffer Pool Manager: Page Table, Pin Counts, Dirty Flags & Replacement Policies (LRU, Clock, LRU-K, Sequential Flooding)",
-        "summary": "A focused lesson on buffer pool manager: page table, pin counts, dirty flags & replacement policies (lru, clock, lru-k, sequential flooding).",
+        "summary": "Trace page pins, dirty flags, and replacement policies under a scan.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -592,7 +592,7 @@ export const modules: Module[] = [
         "id": "m08-l05",
         "module": "m08",
         "title": "Row-Oriented (NSM) vs Column-Oriented (DSM) vs Hybrid (PAX) Storage Layouts",
-        "summary": "A focused lesson on row-oriented (nsm) vs column-oriented (dsm) vs hybrid (pax) storage layouts.",
+        "summary": "Compare row-oriented, column-oriented, and hybrid page layouts.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -620,7 +620,7 @@ export const modules: Module[] = [
         "id": "m09-l01",
         "module": "m09",
         "title": "Primary, Secondary, Clustering, Dense & Sparse Indexes (Block I/O Math)",
-        "summary": "A focused lesson on primary, secondary, clustering, dense & sparse indexes (block i/o math).",
+        "summary": "Compare primary, secondary, clustering, dense, and sparse indexes using I/O.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -632,7 +632,7 @@ export const modules: Module[] = [
         "id": "m09-l02",
         "module": "m09",
         "title": "B-Trees vs B+ Trees: Internal Structure, Fanout, Order & Height Calculations",
-        "summary": "A focused lesson on b-trees vs b+ trees: internal structure, fanout, order & height calculations.",
+        "summary": "Calculate B/B+ tree fanout, height, and page capacity.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -644,7 +644,7 @@ export const modules: Module[] = [
         "id": "m09-l03",
         "module": "m09",
         "title": "B+ Tree Operations: Insertion, Splitting, Deletion, Merging, Redistribution & Bulk Loading",
-        "summary": "A focused lesson on b+ tree operations: insertion, splitting, deletion, merging, redistribution & bulk loading.",
+        "summary": "Trace B+ tree insertion, splitting, deletion, and bulk loading.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -656,7 +656,7 @@ export const modules: Module[] = [
         "id": "m09-l04",
         "module": "m09",
         "title": "Static & Dynamic Hashing: Extendible Hashing, Linear Hashing & Collision Handling",
-        "summary": "A focused lesson on static & dynamic hashing: extendible hashing, linear hashing & collision handling.",
+        "summary": "Explore hash buckets, collisions, extendible hashing, and linear hashing.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -668,7 +668,7 @@ export const modules: Module[] = [
         "id": "m09-l05",
         "module": "m09",
         "title": "Production Indexing: Composite Indexes (Leftmost Prefix & Equality-Range-Sort), Covering Indexes, Partial & Expression Indexes",
-        "summary": "A focused lesson on production indexing: composite indexes (leftmost prefix & equality-range-sort), covering indexes, partial & expression indexes.",
+        "summary": "Design composite, covering, partial, and expression indexes.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -680,7 +680,7 @@ export const modules: Module[] = [
         "id": "m09-l06",
         "module": "m09",
         "title": "LSM-Trees, MemTables, SSTables, Bloom Filters & Compaction (RocksDB / MyRocks / Cassandra)",
-        "summary": "A focused lesson on lsm-trees, memtables, sstables, bloom filters & compaction (rocksdb / myrocks / cassandra).",
+        "summary": "Follow writes through an LSM memtable, SSTables, Bloom filters, and compaction.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -692,7 +692,7 @@ export const modules: Module[] = [
         "id": "m09-l07",
         "module": "m09",
         "title": "Specialized Indexes: Bitmap, Inverted (Full-Text), Spatial (R-Tree/GiST) & Vector (HNSW/IVF)",
-        "summary": "A focused lesson on specialized indexes: bitmap, inverted (full-text), spatial (r-tree/gist) & vector (hnsw/ivf).",
+        "summary": "Choose bitmap, inverted, spatial, and vector indexes for different predicates.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -722,7 +722,7 @@ export const modules: Module[] = [
         "id": "m10-l01",
         "module": "m10",
         "title": "Query Compilation Pipeline: Parsing, Binding, Logical Rewriting & Physical Plan Generation",
-        "summary": "A focused lesson on query compilation pipeline: parsing, binding, logical rewriting & physical plan generation.",
+        "summary": "Trace SQL through parsing, binding, rewriting, and physical planning.",
         "tracks": [
           "ACADEMIC",
           "PRACTICAL",
@@ -733,7 +733,7 @@ export const modules: Module[] = [
         "id": "m10-l02",
         "module": "m10",
         "title": "External Merge Sort & Disk-Based Aggregation Algorithms",
-        "summary": "A focused lesson on external merge sort & disk-based aggregation algorithms.",
+        "summary": "Analyze external merge sort and disk-based aggregation.",
         "tracks": [
           "ACADEMIC",
           "PRACTICAL",
@@ -744,7 +744,7 @@ export const modules: Module[] = [
         "id": "m10-l03",
         "module": "m10",
         "title": "Join Execution Algorithms: Nested Loop, Block Nested Loop, Index Nested Loop, Sort-Merge & Grace Hash Join",
-        "summary": "A focused lesson on join execution algorithms: nested loop, block nested loop, index nested loop, sort-merge & grace hash join.",
+        "summary": "Compare nested-loop, index, sort-merge, and hash joins.",
         "tracks": [
           "ACADEMIC",
           "PRACTICAL",
@@ -755,7 +755,7 @@ export const modules: Module[] = [
         "id": "m10-l04",
         "module": "m10",
         "title": "Execution Models: Volcano Iterator vs Materialization vs Vectorized (SIMD) Execution",
-        "summary": "A focused lesson on execution models: volcano iterator vs materialization vs vectorized (simd) execution.",
+        "summary": "Compare iterator, materialized, and vectorized execution models.",
         "tracks": [
           "ACADEMIC",
           "PRACTICAL",
@@ -766,7 +766,7 @@ export const modules: Module[] = [
         "id": "m10-l05",
         "module": "m10",
         "title": "Heuristic Optimization (Predicate Pushdown, Projection Pushdown) & Algebraic Equivalences",
-        "summary": "A focused lesson on heuristic optimization (predicate pushdown, projection pushdown) & algebraic equivalences.",
+        "summary": "Apply predicate and projection pushdown without changing semantics.",
         "tracks": [
           "ACADEMIC",
           "PRACTICAL",
@@ -777,7 +777,7 @@ export const modules: Module[] = [
         "id": "m10-l06",
         "module": "m10",
         "title": "Cost-Based Optimization: Catalog Statistics, Histograms, Selectivity, Join Ordering (System R vs Cascades)",
-        "summary": "A focused lesson on cost-based optimization: catalog statistics, histograms, selectivity, join ordering (system r vs cascades).",
+        "summary": "Explore statistics, histograms, selectivity, and join ordering.",
         "tracks": [
           "ACADEMIC",
           "PRACTICAL",
@@ -788,7 +788,7 @@ export const modules: Module[] = [
         "id": "m10-l07",
         "module": "m10",
         "title": "Reading & Tuning Real Execution Plans (EXPLAIN / EXPLAIN ANALYZE in PostgreSQL & SQLite)",
-        "summary": "A focused lesson on reading & tuning real execution plans (explain / explain analyze in postgresql & sqlite).",
+        "summary": "Read and tune real execution plans with EXPLAIN and EXPLAIN ANALYZE.",
         "tracks": [
           "ACADEMIC",
           "PRACTICAL",
@@ -817,7 +817,7 @@ export const modules: Module[] = [
         "id": "m11-l01",
         "module": "m11",
         "title": "Transactions, States & ACID Properties: What Each Guarantee Really Means",
-        "summary": "A focused lesson on transactions, states & acid properties: what each guarantee really means.",
+        "summary": "Simulate a bank transfer and connect transaction states to ACID.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -829,7 +829,7 @@ export const modules: Module[] = [
         "id": "m11-l02",
         "module": "m11",
         "title": "Schedules, Conflict Serializability, Precedence Graphs & View Serializability",
-        "summary": "A focused lesson on schedules, conflict serializability, precedence graphs & view serializability.",
+        "summary": "Build precedence graphs and distinguish conflict from view serializability.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -841,7 +841,7 @@ export const modules: Module[] = [
         "id": "m11-l03",
         "module": "m11",
         "title": "Recoverability: Recoverable, Cascadeless (ACA) & Strict Schedules",
-        "summary": "A focused lesson on recoverability: recoverable, cascadeless (aca) & strict schedules.",
+        "summary": "Compare recoverable, cascadeless, and strict schedules.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -853,7 +853,7 @@ export const modules: Module[] = [
         "id": "m11-l04",
         "module": "m11",
         "title": "Isolation Anomalies & ANSI SQL Levels vs Reality (Berenson 1995 & Hermitage: Lost Update & Write Skew)",
-        "summary": "A focused lesson on isolation anomalies & ansi sql levels vs reality (berenson 1995 & hermitage: lost update & write skew).",
+        "summary": "Reproduce isolation anomalies, including write skew beyond the ANSI checklist.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -865,7 +865,7 @@ export const modules: Module[] = [
         "id": "m11-l05",
         "module": "m11",
         "title": "Lock-Based Protocols: 2PL, Strict/Rigorous 2PL, Intent Locks (IS/IX/SIX) & Gap/Next-Key Locks",
-        "summary": "A focused lesson on lock-based protocols: 2pl, strict/rigorous 2pl, intent locks (is/ix/six) & gap/next-key locks.",
+        "summary": "Build lock compatibility and protocol traces with 2PL and intent locks.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -877,7 +877,7 @@ export const modules: Module[] = [
         "id": "m11-l06",
         "module": "m11",
         "title": "Deadlock Handling: Wait-For Graphs, Wait-Die, Wound-Wait & Lock Timeouts",
-        "summary": "A focused lesson on deadlock handling: wait-for graphs, wait-die, wound-wait & lock timeouts.",
+        "summary": "Detect and resolve a railway-seat deadlock with a wait-for graph.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -889,7 +889,7 @@ export const modules: Module[] = [
         "id": "m11-l07",
         "module": "m11",
         "title": "Timestamp Ordering, Thomas Write Rule & Optimistic Concurrency Control (OCC)",
-        "summary": "A focused lesson on timestamp ordering, thomas write rule & optimistic concurrency control (occ).",
+        "summary": "Explore timestamp ordering, Thomas write rule, and optimistic concurrency control.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -901,7 +901,7 @@ export const modules: Module[] = [
         "id": "m11-l08",
         "module": "m11",
         "title": "MVCC Deep Dive: Snapshot Isolation, Serializable Snapshot Isolation (SSI), PostgreSQL Vacuum & HOT Updates",
-        "summary": "A focused lesson on mvcc deep dive: snapshot isolation, serializable snapshot isolation (ssi), postgresql vacuum & hot updates.",
+        "summary": "Trace MVCC tuple versions, snapshots, vacuum, and HOT updates.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -930,7 +930,7 @@ export const modules: Module[] = [
         "id": "m12-l01",
         "module": "m12",
         "title": "Failure Taxonomy (Transaction, System Crash, Media Failure) & Buffer Policy Matrix (Steal/No-Steal, Force/No-Force)",
-        "summary": "A focused lesson on failure taxonomy (transaction, system crash, media failure) & buffer policy matrix (steal/no-steal, force/no-force).",
+        "summary": "Classify failures and buffer policies with steal/no-steal and force/no-force.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -941,7 +941,7 @@ export const modules: Module[] = [
         "id": "m12-l02",
         "module": "m12",
         "title": "Write-Ahead Logging (WAL), Log Sequence Numbers (LSNs) & Deferred vs Immediate Update",
-        "summary": "A focused lesson on write-ahead logging (wal), log sequence numbers (lsns) & deferred vs immediate update.",
+        "summary": "Order WAL records, LSNs, and data-page writes correctly.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -952,7 +952,7 @@ export const modules: Module[] = [
         "id": "m12-l03",
         "module": "m12",
         "title": "Checkpointing: Consistent vs Fuzzy Checkpoints & Log Truncation",
-        "summary": "A focused lesson on checkpointing: consistent vs fuzzy checkpoints & log truncation.",
+        "summary": "Compare consistent and fuzzy checkpoints and log truncation.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -963,7 +963,7 @@ export const modules: Module[] = [
         "id": "m12-l04",
         "module": "m12",
         "title": "ARIES Recovery Algorithm: Analysis, Redo (Repeating History), Undo & Compensation Log Records (CLRs)",
-        "summary": "A focused lesson on aries recovery algorithm: analysis, redo (repeating history), undo & compensation log records (clrs).",
+        "summary": "Run ARIES analysis, redo, and undo after a simulated crash.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -974,7 +974,7 @@ export const modules: Module[] = [
         "id": "m12-l05",
         "module": "m12",
         "title": "Shadow Paging, Copy-on-Write (LMDB/Btrfs) & Backup / Point-in-Time Recovery (PITR)",
-        "summary": "A focused lesson on shadow paging, copy-on-write (lmdb/btrfs) & backup / point-in-time recovery (pitr).",
+        "summary": "Compare shadow paging, copy-on-write, backups, and point-in-time recovery.",
         "tracks": [
           "ACADEMIC",
           "EXAM_GATE",
@@ -1003,7 +1003,7 @@ export const modules: Module[] = [
         "id": "m13-l01",
         "module": "m13",
         "title": "Database Security: RBAC, Row-Level Security (RLS), Encryption at Rest/Transit & SQL Injection Defense",
-        "summary": "A focused lesson on database security: rbac, row-level security (rls), encryption at rest/transit & sql injection defense.",
+        "summary": "Layer RBAC, RLS, encryption, and injection defenses.",
         "tracks": [
           "PRACTICAL",
           "ACADEMIC",
@@ -1014,7 +1014,7 @@ export const modules: Module[] = [
         "id": "m13-l02",
         "module": "m13",
         "title": "OLTP vs OLAP Workloads, Star/Snowflake Schemas, Data Warehouses & Lakehouses (Parquet/DuckDB)",
-        "summary": "A focused lesson on oltp vs olap workloads, star/snowflake schemas, data warehouses & lakehouses (parquet/duckdb).",
+        "summary": "Compare OLTP and OLAP with star, snowflake, warehouse, and lakehouse designs.",
         "tracks": [
           "PRACTICAL",
           "ACADEMIC",
@@ -1025,7 +1025,7 @@ export const modules: Module[] = [
         "id": "m13-l03",
         "module": "m13",
         "title": "NoSQL Taxonomy & Polyglot Persistence: Key-Value, Document (MongoDB), Wide-Column (Cassandra/ScyllaDB) & Graph (Neo4j/TAO)",
-        "summary": "A focused lesson on nosql taxonomy & polyglot persistence: key-value, document (mongodb), wide-column (cassandra/scylladb) & graph (neo4j/tao).",
+        "summary": "Choose key-value, document, wide-column, and graph models for real systems.",
         "tracks": [
           "PRACTICAL",
           "ACADEMIC",
@@ -1036,7 +1036,7 @@ export const modules: Module[] = [
         "id": "m13-l04",
         "module": "m13",
         "title": "Vector Databases & Hybrid Search: Embeddings, Cosine/L2 Distance, HNSW, IVF-Flat & pgvector",
-        "summary": "A focused lesson on vector databases & hybrid search: embeddings, cosine/l2 distance, hnsw, ivf-flat & pgvector.",
+        "summary": "Explore embeddings, distance functions, and approximate vector indexes.",
         "tracks": [
           "PRACTICAL",
           "ACADEMIC",
@@ -1064,7 +1064,7 @@ export const modules: Module[] = [
         "id": "m14-l01",
         "module": "m14",
         "title": "Replication Topologies: Single-Leader, Multi-Leader, Leaderless Quorums (R + W > N) & Replication Lag",
-        "summary": "A focused lesson on replication topologies: single-leader, multi-leader, leaderless quorums (r + w > n) & replication lag.",
+        "summary": "Compare replication topologies, quorums, and lag-induced stale reads.",
         "tracks": [
           "PRACTICAL",
           "INTERNALS"
@@ -1074,7 +1074,7 @@ export const modules: Module[] = [
         "id": "m14-l02",
         "module": "m14",
         "title": "Partitioning & Sharding: Range, Hash, Consistent Hashing (Virtual Nodes), Hotkeys & Rebalancing",
-        "summary": "A focused lesson on partitioning & sharding: range, hash, consistent hashing (virtual nodes), hotkeys & rebalancing.",
+        "summary": "Compare range, hash, and consistent hashing with hotkeys and rebalancing.",
         "tracks": [
           "PRACTICAL",
           "INTERNALS"
@@ -1084,7 +1084,7 @@ export const modules: Module[] = [
         "id": "m14-l03",
         "module": "m14",
         "title": "CAP Theorem, PACELC & Consistency Models: Linearizability, Sequential, Causal & Eventual Consistency",
-        "summary": "A focused lesson on cap theorem, pacelc & consistency models: linearizability, sequential, causal & eventual consistency.",
+        "summary": "Apply CAP, PACELC, and consistency models during a partition.",
         "tracks": [
           "PRACTICAL",
           "INTERNALS"
@@ -1094,7 +1094,7 @@ export const modules: Module[] = [
         "id": "m14-l04",
         "module": "m14",
         "title": "Distributed Transactions & Consensus: 2PC, Raft/Paxos, Saga Pattern, Outbox & Idempotency",
-        "summary": "A focused lesson on distributed transactions & consensus: 2pc, raft/paxos, saga pattern, outbox & idempotency.",
+        "summary": "Compare 2PC, consensus, Sagas, outbox, and idempotent retries.",
         "tracks": [
           "PRACTICAL",
           "INTERNALS"
@@ -1104,7 +1104,7 @@ export const modules: Module[] = [
         "id": "m14-l05",
         "module": "m14",
         "title": "Modern Cloud-Native Architectures: Separation of Compute & Storage (Aurora/Neon), Spanner TrueTime & HTAP",
-        "summary": "A focused lesson on modern cloud-native architectures: separation of compute & storage (aurora/neon), spanner truetime & htap.",
+        "summary": "Explore separated compute/storage, TrueTime, and HTAP architectures.",
         "tracks": [
           "PRACTICAL",
           "INTERNALS"
@@ -1114,7 +1114,7 @@ export const modules: Module[] = [
         "id": "m14-l06",
         "module": "m14",
         "title": "Production Database Performance Engineering: Connection Pooling, Caching (Cache-Aside/Write-Through), Observability & Schema Migrations",
-        "summary": "A focused lesson on production database performance engineering: connection pooling, caching (cache-aside/write-through), observability & schema migrations.",
+        "summary": "Tune pools, caches, observability, and migrations without hiding consistency costs.",
         "tracks": [
           "PRACTICAL",
           "INTERNALS"

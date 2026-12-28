@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { modules, trackLabels } from '../../data/curriculum';
+
+const firstLesson = modules[0].lessons[0];
+---
+
+<BaseLayout title="Learn DBMS — Chapters & Lessons" description="Browse all 14 DBMS Universe chapters and 79 connected lessons.">
+  <div class="container page-header">
+    <span class="eyebrow">The complete learning path</span>
+    <h1>Learn the ideas, one chapter at a time.</h1>
+    <p>Fourteen connected chapters and 79 guided lessons. Start at the beginning or jump directly to the idea you need.</p>
+    <div class="button-row chapter-actions">
+      <a class="button button-primary" href={`/learn/${modules[0].id}/${firstLesson.id}`}>Start the first lesson <span aria-hidden="true">→</span></a>
+      <a class="button button-secondary" href="/atlas">Open the interactive atlas</a>
+    </div>
+  </div>
+
+  <div class="container page-section-sm learn-index">
+    <div class="learn-index-note">
+      <span><strong>{modules.length} chapters</strong> · {modules.reduce((total, module) => total + module.lessons.length, 0)} lessons</span>
+      <span>Every lesson is available below and in the chapter contents.</span>
+    </div>
+    <div class="learn-chapter-grid">
+      {modules.map((module) => (
+        <article class="learn-chapter-card" id={module.id}>
+          <div class="learn-chapter-card-header">
+            <span class="module-number">{String(module.number).padStart(2, '0')}</span>
+            <div>
+              <h2><a href={`/learn/${module.id}`}>{module.title}</a></h2>
+              <p>{module.description}</p>
+            </div>
+          </div>
+          <div class="track-list" aria-label="Learning tracks">
+            {module.tracks.map((track) => <span class="badge">{trackLabels[track]}</span>)}
+          </div>
+          <ol class="learn-lesson-list">
+            {module.lessons.map((lesson, index) => (
+              <li>
+                <a href={`/learn/${module.id}/${lesson.id}`}>
+                  <span class="lesson-index">{String(index + 1).padStart(2, '0')}</span>
+                  <span>{lesson.title}<small class="learn-lesson-summary">{lesson.summary}</small></span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          <div class="learn-chapter-card-footer"><a class="text-link" href={`/learn/${module.id}`}>Open chapter {String(module.number).padStart(2, '0')} →</a></div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

@@ -71,13 +71,23 @@ function writeJson(key: string, value: unknown) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Storage can be unavailable in private browsing. */ }
 }
 
+function normalizeLessonProgress(value: unknown): Record<string, boolean> {
+  // Early releases stored an array of completed lesson IDs. Accept both that
+  // shape and the current ID -> boolean map when migrating old browsers.
+  if (Array.isArray(value)) {
+    return Object.fromEntries(value.filter((item): item is string => typeof item === 'string').map((id) => [id, true]));
+  }
+  if (!isRecord(value)) return {};
+  return Object.fromEntries(Object.entries(value).map(([id, completed]) => [id, completed === true]));
+}
+
 function normalizeSnapshot(value: unknown): LearnerSnapshot {
   const base = emptySnapshot();
   if (!isRecord(value)) return base;
   const candidate = value as Partial<LearnerSnapshot>;
   return {
     version: 1,
-    lessonProgress: isRecord(candidate.lessonProgress) ? candidate.lessonProgress as Record<string, boolean> : {},
+    lessonProgress: normalizeLessonProgress(candidate.lessonProgress),
     attempts: Array.isArray(candidate.attempts) ? candidate.attempts.filter((item): item is Attempt => isRecord(item) && typeof item.questionId === 'string') : [],
     projectProgress: isRecord(candidate.projectProgress) ? candidate.projectProgress as Record<string, string[]> : {},
     labProgress: isRecord(candidate.labProgress) ? candidate.labProgress as Record<string, LabCheckpoint> : {},
@@ -86,15 +96,27 @@ function normalizeSnapshot(value: unknown): LearnerSnapshot {
   };
 }
 
-/** Read the current snapshot and migrate the original independent storage keys once. */
+/** Read the current snapshot and migrate the original independent storage keys. */
 export function readSnapshot(): LearnerSnapshot {
   const stored = readJson<unknown>(LEARNER_STORAGE_KEY, null);
   const snapshot = normalizeSnapshot(stored);
-  if (stored) return snapshot;
-  const lessons = readJson<Record<string, boolean>>(LEGACY_KEYS.lessons, {});
-  const attempts = readJson<Attempt[]>(LEGACY_KEYS.attempts, []);
-  const projects = readJson<Record<string, string[]>>(LEGACY_KEYS.projects, {});
-  return normalizeSnapshot({ ...snapshot, lessonProgress: lessons, attempts: Array.isArray(attempts) ? attempts : [], projectProgress: projects });
+  const legacyLessons = normalizeLessonProgress(readJson<unknown>(LEGACY_KEYS.lessons, {}));
+  const legacyAttemptsValue = readJson<unknown>(LEGACY_KEYS.attempts, []);
+  const legacyAttempts = Array.isArray(legacyAttemptsValue)
+    ? legacyAttemptsValue.filter((item): item is Attempt => isRecord(item) && typeof item.questionId === 'string')
+    : [];
+  const legacyProjectsValue = readJson<unknown>(LEGACY_KEYS.projects, {});
+  const legacyProjects = isRecord(legacyProjectsValue) ? legacyProjectsValue as Record<string, string[]> : {};
+
+  // A current snapshot can be present but empty while an older independent
+  // key still contains progress. Merge the lesson maps with current values
+  // winning per lesson, rather than letting an empty snapshot hide migration.
+  return normalizeSnapshot({
+    ...snapshot,
+    lessonProgress: { ...legacyLessons, ...snapshot.lessonProgress },
+    attempts: snapshot.attempts.length > 0 ? snapshot.attempts : legacyAttempts,
+    projectProgress: { ...legacyProjects, ...snapshot.projectProgress },
+  });
 }
 
 export function writeSnapshot(snapshot: LearnerSnapshot) {

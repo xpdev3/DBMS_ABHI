@@ -11,7 +11,7 @@ import LessonFigure from '../../../components/LessonFigure';
 import LessonStudyAid from '../../../components/LessonStudyAid';
 import CinematicPlate from '../../../components/cinematic/CinematicPlate';
 import { getChapterScene } from '../../../components/cinematic/scenes';
-import { allLessons, getModule, type Lesson, type Module } from '../../../data/curriculum';
+import { allLessons, getModule, trackLabels, type Lesson, type Module } from '../../../data/curriculum';
 import { getLessonContent } from '../../../data/lessonContent';
 import { lessonGuides } from '../../../data/guides';
 import { labs } from '../../../data/labs';
@@ -50,7 +50,7 @@ const practiceQuestion = content.guide
 <BaseLayout title={lesson.title} description={lesson.summary}>
   <div class="container page-section-sm">
     <div class="row wrap" style="margin-bottom: 28px; font-size: 13px;">
-      <a class="text-link" href="/atlas">Atlas</a><span class="faint">/</span><a class="text-link" href={`/atlas#${module.id}`}>{module.id.toUpperCase()}</a><span class="faint">/</span><span class="muted">{lesson.id}</span>
+      <a class="text-link" href="/learn">Learn</a><span class="faint">/</span><a class="text-link" href={`/learn/${module.id}`}>{module.id.toUpperCase()}</a><span class="faint">/</span><span class="muted">{lesson.id}</span>
     </div>
     <div class="lesson-layout">
       <article class={`lesson-content${isInteractiveLesson ? ' is-interactive' : ''}`}>
@@ -60,7 +60,7 @@ const practiceQuestion = content.guide
           <p>{content.intro}</p>
           <div class="lesson-meta">
             {content.estimatedMinutes && <span class="badge badge-green">{content.estimatedMinutes} min</span>}
-            {lesson.tracks.map((track) => <span class="badge">{track.replace('_', ' ')}</span>)}
+            {lesson.tracks.map((track) => <span class="badge">{trackLabels[track]}</span>)}
             <span class="badge">{lesson.id}</span>
           </div>
         </header>

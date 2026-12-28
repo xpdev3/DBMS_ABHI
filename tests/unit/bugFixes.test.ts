@@ -68,7 +68,7 @@ describe('reported bug fixes', () => {
       [11, 0, 0, 'USE TEMP B-TREE FOR ORDER BY'],
     ] }];
     const nodes = normalizeExplainPlan(plan, 'sqlite');
-    expect(nodes.map((node) => node.label)).toEqual(['TABLE SCAN', 'INDEX SEARCH', 'TEMPORARY B-TREE']);
+    expect(nodes.map((node) => node.label)).toEqual(['Full Table Scan', 'Index Lookup', 'Temp Sort']);
     expect(nodes[0].explanation).toMatch(/full-table scan/i);
     expect(nodes[1].explanation).toMatch(/index/i);
     expect(nodes[2].explanation).toMatch(/temporary b-tree/i);
@@ -108,7 +108,7 @@ describe('reported bug fixes', () => {
       children: [{ name: 'SEQ_SCAN', extra_info: { Table: 'products', Filters: 'id=1' } }],
     }];
     const nodes = normalizeExplainPlan(plan, 'duckdb');
-    expect(nodes[0].label).toBe('HASH JOIN');
+    expect(nodes[0].label).toBe('Hash Join');
     expect(nodes[0].children[0].detail).toContain('on products');
     expect(nodes[0].children[0].depth).toBe(1);
   });

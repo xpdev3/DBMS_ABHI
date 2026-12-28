@@ -4,11 +4,31 @@ This is a development-time generator. The generated TypeScript is committed so t
 website does not need to read the reference archive at runtime.
 """
 from pathlib import Path
+import ast
 import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
 source = (ROOT / "docs/reference/Dbms Universe Master Blueprint.md").read_text()
+
+
+def read_authored_summaries():
+    """Keep generated curriculum metadata aligned with the authored guides."""
+    summaries = {}
+    pattern = re.compile(
+        r"'((?:m\d+-l\d+))':\s*\{.*?summary:\s*(?P<q>['\"])(?P<value>(?:\\.|(?!(?P=q)).)*)(?P=q)",
+        re.S,
+    )
+    for path in sorted((ROOT / "src/data/guides").glob("module*.ts")):
+        for match in pattern.finditer(path.read_text()):
+            quote = match.group("q")
+            raw = match.group("value")
+            value = ast.literal_eval(quote + raw + quote) if quote == "'" else json.loads('"' + raw + '"')
+            summaries[match.group(1)] = value
+    return summaries
+
+
+authored_summaries = read_authored_summaries()
 
 summaries = {
     "m01": "Understand why databases exist and how a query travels through a modern DBMS.",
@@ -47,12 +67,14 @@ for match in module_pattern.finditer(source):
     for lesson_match in re.finditer(r"  - `((?:m\d+-l\d+))`: \*(.*?)\*", body):
         lesson_id, lesson_title = lesson_match.groups()
         clean_title = lesson_title.replace("`", "").replace("$", "")
+        if lesson_id not in authored_summaries:
+            raise SystemExit(f"Missing authored summary for {lesson_id} in src/data/guides")
         lessons.append(
             {
                 "id": lesson_id,
                 "module": slug,
                 "title": clean_title,
-                "summary": f"A focused lesson on {clean_title.lower()}.",
+                "summary": authored_summaries[lesson_id],
                 "tracks": tracks,
             }
         )
